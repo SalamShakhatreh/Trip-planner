@@ -1,3 +1,4 @@
+
 import {
   BrowserRouter,
   Routes,
@@ -87,38 +88,27 @@ const AppRoutes = () => {
 
         <Route
           path="/explore-countries"
-          element={
-            <ProtectedRoute>
-              <ExploreCountries />
-            </ProtectedRoute>
-          }
+          element={<ExploreCountries />}
         />
 
         <Route
           path="/countries/:countryName"
-          element={
-            <ProtectedRoute>
-              <CountryDestinations />
-            </ProtectedRoute>
-          }
+          element={<CountryDestinations />}
         />
 
         <Route
           path="/countries/:countryName/activities"
-          element={
-            <ProtectedRoute>
-              <CountryActivities />
-            </ProtectedRoute>
-          }
+          element={<CountryActivities />}
         />
 
         <Route
           path="/destinations/:name"
-          element={
-            <ProtectedRoute>
-              <DestinationDetails />
-            </ProtectedRoute>
-          }
+          element={<DestinationDetails />}
+        />
+
+        <Route
+          path="/places/:id"
+          element={<PlaceDetails />}
         />
 
         <Route
@@ -162,14 +152,6 @@ const AppRoutes = () => {
           element={
             <ProtectedRoute>
               <MyTrips />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/places/:id"
-          element={
-            <ProtectedRoute>
-              <PlaceDetails />
             </ProtectedRoute>
           }
         />
