@@ -1,11 +1,12 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./CountryDestinations.css";
 
 const API_URL =
-  import.meta.env.VITE_API_URL || "https://trip-planner-vyu6.onrender.com";
+  import.meta.env.VITE_API_URL ||
+  "https://trip-planner-vyu6.onrender.com";
 
 const CountryDestinations = () => {
   const { countryName } = useParams();
@@ -13,7 +14,6 @@ const CountryDestinations = () => {
 
   const [destinations, setDestinations] = useState([]);
   const [country, setCountry] = useState(null);
-  const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -23,14 +23,19 @@ const CountryDestinations = () => {
       setError("");
 
       try {
-        const [destinationsResponse, countriesResponse] = await Promise.all([
-          axios.get(
-            `${API_URL}/api/destinations?country=${encodeURIComponent(countryName)}`
-          ),
-          axios.get(`${API_URL}/api/countries`),
-        ]);
+        const [destinationsResponse, countriesResponse] =
+          await Promise.all([
+            axios.get(
+              `${API_URL}/api/destinations?country=${encodeURIComponent(
+                countryName
+              )}`
+            ),
+            axios.get(`${API_URL}/api/countries`),
+          ]);
 
-        setDestinations(destinationsResponse.data.destinations || []);
+        setDestinations(
+          destinationsResponse.data.destinations || []
+        );
 
         const selectedCountry = (
           countriesResponse.data.countries || []
@@ -42,7 +47,8 @@ const CountryDestinations = () => {
         setCountry(selectedCountry || null);
       } catch (error) {
         setError(
-          error.response?.data?.message || "Failed to load destinations"
+          error.response?.data?.message ||
+            "Failed to load destinations"
         );
       } finally {
         setLoading(false);
@@ -51,12 +57,6 @@ const CountryDestinations = () => {
 
     fetchPageData();
   }, [countryName]);
-
-  const filteredDestinations = useMemo(() => {
-    return destinations.filter((destination) =>
-      destination.name.toLowerCase().includes(searchTerm.trim().toLowerCase())
-    );
-  }, [destinations, searchTerm]);
 
   if (loading) {
     return (
@@ -114,18 +114,28 @@ const CountryDestinations = () => {
                 `Discover the beautiful destinations and unforgettable experiences of ${countryName}.`}
             </p>
 
-            <a href="#country-cities" className="country-hero-button">
+            <a
+              href="#country-cities"
+              className="country-hero-button"
+            >
               Discover Cities <span>↓</span>
             </a>
-          </div>
 
-          <div className="country-hero-count">
-            <strong>{destinations.length}</strong>
-            <span>Cities to explore</span>
+            <Link
+              to={`/countries/${encodeURIComponent(
+                countryName
+              )}/activities`}
+              className="country-hero-button"
+            >
+              Explore Activities <span>→</span>
+            </Link>
           </div>
         </section>
 
-        <section className="country-cities-section" id="country-cities">
+        <section
+          className="country-cities-section"
+          id="country-cities"
+        >
           <div className="country-cities-heading">
             <div>
               <span className="country-section-eyebrow">
@@ -135,38 +145,10 @@ const CountryDestinations = () => {
               <h2>Explore the Cities</h2>
 
               <p>
-                From hidden gems to unforgettable landmarks, find the places
-                that make {countryName} special.
+                From hidden gems to unforgettable landmarks, discover
+                the destinations that make {countryName} special.
               </p>
             </div>
-          </div>
-
-          <div className="country-cities-toolbar">
-            <div className="country-search-box">
-              <span className="country-search-icon">⌕</span>
-
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(event) => setSearchTerm(event.target.value)}
-                placeholder="Search for a city..."
-                aria-label="Search destinations"
-              />
-
-              {searchTerm && (
-                <button
-                  type="button"
-                  onClick={() => setSearchTerm("")}
-                  aria-label="Clear search"
-                >
-                  ×
-                </button>
-              )}
-            </div>
-
-            <span className="country-results-count">
-              Showing {filteredDestinations.length} of {destinations.length}
-            </span>
           </div>
 
           {destinations.length === 0 ? (
@@ -177,15 +159,9 @@ const CountryDestinations = () => {
                 We are preparing more destinations in {countryName}.
               </p>
             </div>
-          ) : filteredDestinations.length === 0 ? (
-            <div className="country-empty-state">
-              <span>⌕</span>
-              <h3>No cities found</h3>
-              <p>Try searching with another city name.</p>
-            </div>
           ) : (
             <div className="country-cities-grid">
-              {filteredDestinations.map((destination, index) => (
+              {destinations.map((destination, index) => (
                 <article
                   className="country-city-card"
                   key={destination._id}
@@ -206,7 +182,9 @@ const CountryDestinations = () => {
                       {String(index + 1).padStart(2, "0")}
                     </span>
 
-                    <span className="country-city-image-arrow">↗</span>
+                    <span className="country-city-image-arrow">
+                      ↗
+                    </span>
                   </Link>
 
                   <div className="country-city-content">
