@@ -1,7 +1,58 @@
 
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
+import "./HeroSearch.css";
+
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  "https://trip-planner-vyu6.onrender.com";
 
 const Hero = () => {
+  const [countries, setCountries] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [loadingCountries, setLoadingCountries] = useState(true);
+  const [countryError, setCountryError] = useState("");
+
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchCountries = async () => {
+      try {
+        const response = await axios.get(`${API_URL}/api/countries`);
+        setCountries(response.data.countries || []);
+      } catch (error) {
+        setCountryError("Countries are temporarily unavailable.");
+      } finally {
+        setLoadingCountries(false);
+      }
+    };
+
+    fetchCountries();
+  }, []);
+
+  const filteredCountries = countries
+    .filter((country) =>
+      country.name.toLowerCase().includes(searchTerm.trim().toLowerCase())
+    )
+    .slice(0, 5);
+
+  const openCountry = (country) => {
+    setSearchTerm(country.name);
+    setShowSuggestions(false);
+
+    navigate(`/countries/${encodeURIComponent(country.name)}`);
+  };
+
+  const handleSearch = (event) => {
+    event.preventDefault();
+
+    if (filteredCountries.length > 0) {
+      openCountry(filteredCountries[0]);
+    }
+  };
+
   return (
     <section className="hero-section" id="home">
       <div className="container">
@@ -22,8 +73,71 @@ const Hero = () => {
               travel style.
             </p>
 
+            <div className="hero-search-wrapper">
+              <form className="hero-search-form" onSubmit={handleSearch}>
+                <span className="hero-search-icon">⌕</span>
+
+                <input
+                  type="text"
+                  value={searchTerm}
+                  placeholder="Where do you want to go?"
+                  aria-label="Search for a country"
+                  autoComplete="off"
+                  onChange={(event) => {
+                    setSearchTerm(event.target.value);
+                    setShowSuggestions(true);
+                  }}
+                  onFocus={() => setShowSuggestions(true)}
+                />
+
+                <button
+                  type="submit"
+                  disabled={
+                    !searchTerm.trim() ||
+                    filteredCountries.length === 0
+                  }
+                >
+                  Search
+                </button>
+              </form>
+
+              {showSuggestions && searchTerm.trim() && (
+                <div className="hero-search-results">
+                  {loadingCountries ? (
+                    <p className="hero-search-message">
+                      Loading countries...
+                    </p>
+                  ) : countryError ? (
+                    <p className="hero-search-message">
+                      {countryError}
+                    </p>
+                  ) : filteredCountries.length > 0 ? (
+                    filteredCountries.map((country) => (
+                      <button
+                        type="button"
+                        className="hero-search-result"
+                        key={country._id}
+                        onClick={() => openCountry(country)}
+                      >
+                        <span className="result-location-icon">📍</span>
+                        <span>{country.name}</span>
+                        <span className="result-arrow">→</span>
+                      </button>
+                    ))
+                  ) : (
+                    <p className="hero-search-message">
+                      No countries found. Try another name.
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+
             <div className="hero-actions">
-              <Link to="/explore-countries" className="btn btn-primary-custom">
+              <Link
+                to="/explore-countries"
+                className="btn btn-primary-custom"
+              >
                 Explore Destinations <span>→</span>
               </Link>
 
