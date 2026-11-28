@@ -141,7 +141,10 @@ const DestinationDetails = () => {
     "thessaloniki": "thessaloniki",
     "crete": "crete",
   };
-  const cityTheme = cityThemes[cityName] || "default";
+  const cityTheme =
+  destination.theme && destination.theme !== "default"
+    ? destination.theme
+    : cityThemes[cityName] || "default";
 
   return (
     <main className={`destination-details-page destination-theme-${cityTheme}`}>

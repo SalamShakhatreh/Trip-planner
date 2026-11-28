@@ -76,7 +76,7 @@ const getDestination = async (req, res) => {
 
 const createDestination = async (req, res) => {
     try {
-        const { name, country, description, image } = req.body;
+        const { name, country, description, image , theme = "default"} = req.body;
 
         if (
             typeof name !== "string" ||
@@ -110,7 +110,8 @@ const createDestination = async (req, res) => {
             name: name.trim(),
             country: countryDoc._id,
             description: description.trim(),
-            image: image.trim()
+            image: image.trim(),
+            theme: typeof theme === "string" && theme.trim() ? theme.trim() : "default"
         });
 
         await newDestination.save();
@@ -171,7 +172,7 @@ const updateDestination = async (req, res) => {
             });
         }
 
-        const allowedFields = ["name", "country", "description", "image"];
+        const allowedFields = ["name", "country", "description", "image", "theme"];
         const updateData = {};
 
         for (const field of allowedFields) {
@@ -186,7 +187,7 @@ const updateDestination = async (req, res) => {
             });
         }
 
-        for (const field of ["name", "description", "image"]) {
+        for (const field of ["name", "description", "image", "theme"]) {
             if (updateData[field] !== undefined) {
                 if (
                     typeof updateData[field] !== "string" ||

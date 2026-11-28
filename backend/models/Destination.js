@@ -20,7 +20,12 @@ const destinationSchema = new mongoose.Schema({
         type: String,
         required: true,
          trim: true
-    }
+    },
+    theme: {
+    type: String,
+    default: "default",
+    trim: true
+}
 });
 
 const Destination = mongoose.model("Destination", destinationSchema);

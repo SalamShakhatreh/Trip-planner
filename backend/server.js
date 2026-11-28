@@ -15,10 +15,12 @@ const activityRouter = require("./routes/activityRouter");
 const profileRoutes = require("./routes/profileRoutes");
 const travelPhotoRoutes = require("./routes/travelPhotoRoutes");
 const reviewRoutes = require("./routes/reviewRoutes");
+const themeRoutes = require("./routes/themeRoutes");
 
 app.use(cors({
     origin: [
         "http://localhost:5173",
+        "http://localhost:5174",
         "https://wanderly-trips.netlify.app"
     ]
 }));
@@ -34,6 +36,7 @@ app.use("/api/countries", countryRoutes);
 app.use("/api/activities", activityRouter);
 app.use("/api/travel-photos", travelPhotoRoutes);
 app.use("/api/reviews", reviewRoutes);
+app.use("/api/themes", themeRoutes);
 
 
 app.get("/", (req, res) => {
