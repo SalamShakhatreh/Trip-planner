@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -8,13 +7,36 @@ const API_URL =
   import.meta.env.VITE_API_URL ||
   "https://trip-planner-vyu6.onrender.com";
 
+const featuredPlaces = [
+  {
+    name: "Turkey",
+    subtitle: "Where East meets West",
+    image: "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=700&q=85",
+    to: "/countries/Turkey",
+    icon: "⌖",
+  },
+  {
+    name: "Cappadocia",
+    subtitle: "A dream above the clouds",
+    image: "https://images.unsplash.com/photo-1570939274717-7EDA62B7A4B?auto=format&fit=crop&w=700&q=85",
+    to: "/destinations/Cappadocia",
+    icon: "⌖",
+  },
+  {
+    name: "Antalya",
+    subtitle: "Sun, Sea & History",
+    image: "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=700&q=85",
+    to: "/destinations/Antalya",
+    icon: "⌖",
+  },
+];
+
 const Hero = () => {
   const [countries, setCountries] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [loadingCountries, setLoadingCountries] = useState(true);
   const [countryError, setCountryError] = useState("");
-
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -41,76 +63,51 @@ const Hero = () => {
   const openCountry = (country) => {
     setSearchTerm(country.name);
     setShowSuggestions(false);
-
     navigate(`/countries/${encodeURIComponent(country.name)}`);
   };
 
   const handleSearch = (event) => {
     event.preventDefault();
-
-    if (filteredCountries.length > 0) {
-      openCountry(filteredCountries[0]);
-    }
+    if (filteredCountries.length > 0) openCountry(filteredCountries[0]);
   };
 
   return (
     <section className="hero-section" id="home">
-      <div className="container">
-        <div className="row align-items-center g-5">
-          <div className="col-lg-6 hero-content">
-            <span className="eyebrow">
-              YOUR JOURNEY, YOUR WAY
-            </span>
+      <div className="hero-backdrop" />
+      <div className="hero-inner">
+        <div className="hero-copy">
+          <div className="hero-script">Discover the World <span>〰 ✈</span></div>
+          <h1>Find your<br />next <span>journey</span></h1>
+          <p className="hero-tagline">Explore. Plan. Travel.</p>
 
-            <h1>
-              The world is yours
-              <span> to explore.</span>
-            </h1>
-
-            <p className="hero-description">
-              Discover amazing destinations, plan your activities,
-              and create a trip that fits your budget and your
-              travel style.
-            </p>
-
-            <div className="hero-search-wrapper">
-              <form className="hero-search-form" onSubmit={handleSearch}>
-                <span className="hero-search-icon">⌕</span>
-
-                <input
-                  type="text"
-                  value={searchTerm}
-                  placeholder="Where do you want to go?"
-                  aria-label="Search for a country"
-                  autoComplete="off"
-                  onChange={(event) => {
-                    setSearchTerm(event.target.value);
-                    setShowSuggestions(true);
-                  }}
-                  onFocus={() => setShowSuggestions(true)}
-                />
-
-                <button
-                  type="submit"
-                  disabled={
-                    !searchTerm.trim() ||
-                    filteredCountries.length === 0
-                  }
-                >
-                  Search
-                </button>
-              </form>
-
+          <div className="hero-search-wrapper">
+            <form className="hero-search-form" onSubmit={handleSearch}>
+              <span className="hero-search-icon">⌕</span>
+              <input
+                type="text"
+                value={searchTerm}
+                placeholder="Search for destinations..."
+                aria-label="Search for a country"
+                autoComplete="off"
+                onChange={(event) => {
+                  setSearchTerm(event.target.value);
+                  setShowSuggestions(true);
+                }}
+                onFocus={() => setShowSuggestions(true)}
+              />
+              <button
+                type="submit"
+                aria-label="Search"
+                disabled={!searchTerm.trim() || filteredCountries.length === 0}
+              >
+                ⌕
+              </button>
               {showSuggestions && searchTerm.trim() && (
                 <div className="hero-search-results">
                   {loadingCountries ? (
-                    <p className="hero-search-message">
-                      Loading countries...
-                    </p>
+                    <p className="hero-search-message">Loading countries...</p>
                   ) : countryError ? (
-                    <p className="hero-search-message">
-                      {countryError}
-                    </p>
+                    <p className="hero-search-message">{countryError}</p>
                   ) : filteredCountries.length > 0 ? (
                     filteredCountries.map((country) => (
                       <button
@@ -119,60 +116,32 @@ const Hero = () => {
                         key={country._id}
                         onClick={() => openCountry(country)}
                       >
-                        <span className="result-location-icon">📍</span>
+                        <span>⌖</span>
                         <span>{country.name}</span>
                         <span className="result-arrow">→</span>
                       </button>
                     ))
                   ) : (
-                    <p className="hero-search-message">
-                      No countries found. Try another name.
-                    </p>
+                    <p className="hero-search-message">No countries found. Try another name.</p>
                   )}
                 </div>
               )}
-            </div>
-
-            <div className="hero-actions">
-              <Link
-                to="/explore-countries"
-                className="btn btn-primary-custom"
-              >
-                Explore Destinations <span>→</span>
-              </Link>
-
-              <a href="#features" className="text-link">
-                Discover how it works
-              </a>
-            </div>
-
-            <div className="hero-note">
-              <span className="note-icon">✓</span>
-              Your next adventure starts with a plan.
-            </div>
+            </form>
           </div>
+        </div>
 
-          <div className="col-lg-6">
-            <div className="hero-image-wrapper">
-              <img
-                className="hero-image"
-                src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=90"
-                alt="Beautiful mountain landscape"
-              />
-
-              <div className="floating-card">
-                <span className="floating-icon">🧭</span>
-                <div>
-                  <strong>Your next adventure</strong>
-                  <p>Make every day count.</p>
-                </div>
-              </div>
-
-              <div className="image-label">
-                <span>✦</span> Discover somewhere new
-              </div>
-            </div>
-          </div>
+        <div className="hero-featured-places">
+          {featuredPlaces.map((place) => (
+            <Link className="hero-place-card" to={place.to} key={place.name}>
+              <img src={place.image} alt={place.name} />
+              <span className="hero-place-shade" />
+              <span className="hero-place-info">
+                <strong><span>{place.icon}</span> {place.name}</strong>
+                <small>{place.subtitle}</small>
+              </span>
+              <span className="hero-place-arrow">➜</span>
+            </Link>
+          ))}
         </div>
       </div>
     </section>
