@@ -1,4 +1,3 @@
-
 import {
   BrowserRouter,
   Routes,
@@ -11,7 +10,6 @@ import { useAuth } from "./context/AuthContext";
 
 import Nav from "./components/Nav";
 import Hero from "./components/Hero";
-import Destinations from "./components/Destinations";
 import Features from "./components/Features";
 import CallToAction from "./components/CallToAction";
 import Footer from "./components/Footer";
@@ -37,7 +35,6 @@ const Home = () => {
     <>
       <Nav />
       <Hero />
-      <Destinations />
       <Features />
       <CallToAction />
       <Footer />
@@ -86,30 +83,11 @@ const AppRoutes = () => {
           element={user && token ? <Navigate to="/" replace /> : <Register />}
         />
 
-        <Route
-          path="/explore-countries"
-          element={<ExploreCountries />}
-        />
-
-        <Route
-          path="/countries/:countryName"
-          element={<CountryDestinations />}
-        />
-
-        <Route
-          path="/countries/:countryName/activities"
-          element={<CountryActivities />}
-        />
-
-        <Route
-          path="/destinations/:name"
-          element={<DestinationDetails />}
-        />
-
-        <Route
-          path="/places/:id"
-          element={<PlaceDetails />}
-        />
+        <Route path="/explore-countries" element={<ExploreCountries />} />
+        <Route path="/countries/:countryName" element={<CountryDestinations />} />
+        <Route path="/countries/:countryName/activities" element={<CountryActivities />} />
+        <Route path="/destinations/:name" element={<DestinationDetails />} />
+        <Route path="/places/:id" element={<PlaceDetails />} />
 
         <Route
           path="/plan-trip"
