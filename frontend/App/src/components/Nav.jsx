@@ -12,52 +12,41 @@ const Nav = () => {
 
   return (
     <header className="site-header">
-      <nav className="container navbar navbar-expand-lg">
-        <Link className="navbar-brand logo" to="/">
-          <span className="logo-icon">✈</span> Trip Planner
+      <nav className="home-navbar">
+        <Link className="home-brand" to="/">
+          <span className="home-brand-mark">✈</span>
+          <span>Wanderly <strong>Trips</strong></span>
         </Link>
 
         <div className="navbar-links">
-          <Link
-            to="/"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          >
-            Home
-          </Link>
-
-          <a href="#destinations">Destinations</a>
-          <a href="#features">Features</a>
+          <Link className="active" to="/">Home</Link>
+          <Link to="/explore-countries">Explore</Link>
+          <Link to="/plan-trip">Plan a Trip</Link>
+          <Link to="/my-trips">My Trips</Link>
         </div>
 
         <div className="nav-actions">
           {user ? (
             <>
-              <span className="welcome-user">
-                <span className="welcome-icon">👋</span>
-                Welcome, {user.name}
-              </span>
-
-              <Link to="/profile" className="btn btn-login">
-                My Profile
+              <Link to="/profile" className="nav-profile-link">
+                <span className="nav-avatar">
+                  {user.profileImage || user.avatar ? (
+                    <img src={user.profileImage || user.avatar} alt="" />
+                  ) : (
+                    (user.name || "U").charAt(0).toUpperCase()
+                  )}
+                </span>
+                <span>My Profile</span>
+                <span className="nav-chevron">⌄</span>
               </Link>
-
-              <button
-                type="button"
-                className="btn btn-login"
-                onClick={handleLogout}
-              >
-                Log Out
+              <button type="button" className="nav-logout" onClick={handleLogout}>
+                Log Out <span>↪</span>
               </button>
             </>
           ) : (
             <>
-              <Link to="/login" className="btn btn-login">
-                Log In
-              </Link>
-
-              <Link to="/register" className="btn btn-primary-custom">
-                Sign Up
-              </Link>
+              <Link to="/login" className="nav-login">Log In</Link>
+              <Link to="/register" className="nav-logout">Sign Up <span>→</span></Link>
             </>
           )}
         </div>
