@@ -166,7 +166,7 @@
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(90deg, rgba(255, 226, 214, 0.16) 0%, rgba(255, 226, 214, 0.02) 54%, rgba(35, 23, 55, 0.04) 100%),
+    linear-gradient(90deg, rgba(255, 239, 231, 0.34) 0%, rgba(255, 239, 231, 0.18) 54%, rgba(42, 31, 58, 0.10) 100%),
     url("/photos/Turkey.png");
   background-position: center 48%;
   background-size: cover;
