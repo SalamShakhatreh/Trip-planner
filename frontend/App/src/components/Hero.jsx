@@ -7,32 +7,30 @@ const API_URL =
   import.meta.env.VITE_API_URL ||
   "https://trip-planner-vyu6.onrender.com";
 
-const featuredPlaces = [
+const featuredPlaceConfig = [
   {
     name: "Istanbul",
     subtitle: "Where East meets West",
     image: "/photos/Istanbul.jpg",
-    to: "/destinations/Istanbul",
     icon: "⌖",
   },
   {
     name: "Trabzon",
     subtitle: "Nature, mountains & serenity",
     image: "/photos/Trabzon.jpg",
-    to: "/destinations/Trabzon",
     icon: "⌖",
   },
   {
     name: "Cappadocia",
     subtitle: "A dream above the clouds",
     image: "/photos/Capadoccia.jpg",
-    to: "/destinations/Cappadocia",
     icon: "⌖",
   },
 ];
 
 const Hero = () => {
   const [countries, setCountries] = useState([]);
+  const [featuredPlaces, setFeaturedPlaces] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [loadingCountries, setLoadingCountries] = useState(true);
@@ -52,6 +50,37 @@ const Hero = () => {
     };
 
     fetchCountries();
+  }, []);
+
+  useEffect(() => {
+    const fetchFeaturedPlaces = async () => {
+      try {
+        const response = await axios.get(
+          `${API_URL}/api/destinations?country=Turkey&limit=100`
+        );
+
+        const destinations = response.data.destinations || [];
+        const matchedPlaces = featuredPlaceConfig
+          .map((place) => {
+            const destination = destinations.find(
+              (item) =>
+                item.name?.trim().toLowerCase() ===
+                place.name.trim().toLowerCase()
+            );
+
+            return destination
+              ? { ...place, to: `/destinations/${destination._id}` }
+              : null;
+          })
+          .filter(Boolean);
+
+        setFeaturedPlaces(matchedPlaces);
+      } catch (error) {
+        setFeaturedPlaces([]);
+      }
+    };
+
+    fetchFeaturedPlaces();
   }, []);
 
   const filteredCountries = countries
@@ -79,55 +108,55 @@ const Hero = () => {
           <div className="hero-script">Discover the World <span>〰 ✈</span></div>
           <h1>Find your<br />next <span>journey</span></h1>
           <p className="hero-tagline">Explore. Plan. Travel.</p>
+        </div>
 
-          <div className="hero-search-wrapper">
-            <form className="hero-search-form" onSubmit={handleSearch}>
-              <span className="hero-search-icon">⌕</span>
-              <input
-                type="text"
-                value={searchTerm}
-                placeholder="Search for destinations..."
-                aria-label="Search for a country"
-                autoComplete="off"
-                onChange={(event) => {
-                  setSearchTerm(event.target.value);
-                  setShowSuggestions(true);
-                }}
-                onFocus={() => setShowSuggestions(true)}
-              />
-              <button
-                type="submit"
-                aria-label="Search"
-                disabled={!searchTerm.trim() || filteredCountries.length === 0}
-              >
-                ⌕
-              </button>
-              {showSuggestions && searchTerm.trim() && (
-                <div className="hero-search-results">
-                  {loadingCountries ? (
-                    <p className="hero-search-message">Loading countries...</p>
-                  ) : countryError ? (
-                    <p className="hero-search-message">{countryError}</p>
-                  ) : filteredCountries.length > 0 ? (
-                    filteredCountries.map((country) => (
-                      <button
-                        type="button"
-                        className="hero-search-result"
-                        key={country._id}
-                        onClick={() => openCountry(country)}
-                      >
-                        <span>⌖</span>
-                        <span>{country.name}</span>
-                        <span className="result-arrow">→</span>
-                      </button>
-                    ))
-                  ) : (
-                    <p className="hero-search-message">No countries found. Try another name.</p>
-                  )}
-                </div>
-              )}
-            </form>
-          </div>
+        <div className="hero-search-wrapper">
+          <form className="hero-search-form" onSubmit={handleSearch}>
+            <span className="hero-search-icon">⌕</span>
+            <input
+              type="text"
+              value={searchTerm}
+              placeholder="Search for destinations..."
+              aria-label="Search for a country"
+              autoComplete="off"
+              onChange={(event) => {
+                setSearchTerm(event.target.value);
+                setShowSuggestions(true);
+              }}
+              onFocus={() => setShowSuggestions(true)}
+            />
+            <button
+              type="submit"
+              aria-label="Search"
+              disabled={!searchTerm.trim() || filteredCountries.length === 0}
+            >
+              ⌕
+            </button>
+            {showSuggestions && searchTerm.trim() && (
+              <div className="hero-search-results">
+                {loadingCountries ? (
+                  <p className="hero-search-message">Loading countries...</p>
+                ) : countryError ? (
+                  <p className="hero-search-message">{countryError}</p>
+                ) : filteredCountries.length > 0 ? (
+                  filteredCountries.map((country) => (
+                    <button
+                      type="button"
+                      className="hero-search-result"
+                      key={country._id}
+                      onClick={() => openCountry(country)}
+                    >
+                      <span>⌖</span>
+                      <span>{country.name}</span>
+                      <span className="result-arrow">→</span>
+                    </button>
+                  ))
+                ) : (
+                  <p className="hero-search-message">No countries found. Try another name.</p>
+                )}
+              </div>
+            )}
+          </form>
         </div>
 
         <div className="hero-featured-places">
