@@ -112,7 +112,6 @@ const Hero = () => {
 
         <div className="hero-search-wrapper">
           <form className="hero-search-form" onSubmit={handleSearch}>
-            <span className="hero-search-icon">⌕</span>
             <input
               type="text"
               value={searchTerm}
