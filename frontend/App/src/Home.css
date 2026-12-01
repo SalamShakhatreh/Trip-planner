@@ -256,6 +256,7 @@ html {
   position: absolute;
   top: 66%;
   left: 0;
+  bottom: auto;
   z-index: 20;
   width: min(100%, 475px);
   max-width: 475px;
