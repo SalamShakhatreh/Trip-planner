@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./HeroSearch.css";
@@ -37,6 +37,7 @@ const Hero = () => {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [loadingCountries, setLoadingCountries] = useState(true);
   const [countryError, setCountryError] = useState("");
+  const searchRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -97,9 +98,22 @@ const Hero = () => {
     fetchFeaturedPlaces();
   }, []);
 
+  useEffect(() => {
+    const closeSuggestions = (event) => {
+      if (searchRef.current && !searchRef.current.contains(event.target)) {
+        setShowSuggestions(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", closeSuggestions);
+    return () => {
+      document.removeEventListener("pointerdown", closeSuggestions);
+    };
+  }, []);
+
   const filteredCountries = countries
     .filter((country) =>
-      country.name.toLowerCase().includes(searchTerm.trim().toLowerCase())
+      (country.name || "").toLowerCase().includes(searchTerm.trim().toLowerCase())
     )
     .slice(0, 5);
 
@@ -119,56 +133,101 @@ const Hero = () => {
       <div className="hero-backdrop" />
       <div className="hero-inner">
         <div className="hero-copy">
-          <div className="hero-script">Discover the World <span>〰 ✈</span></div>
-          <h1>Find your<br />next <span>journey</span></h1>
+          <div className="hero-script">
+            Discover the World <span>〰 ✈</span>
+          </div>
+          <h1>
+            Find your
+            <br />
+            next <span>journey</span>
+          </h1>
           <p className="hero-tagline">Explore. Plan. Travel.</p>
         </div>
 
-        <div className="hero-search-wrapper">
+        <div className="hero-search-wrapper" ref={searchRef}>
           <form className="hero-search-form" onSubmit={handleSearch}>
             <input
               type="text"
               value={searchTerm}
               placeholder="Search for a country..."
               aria-label="Search for a country"
+              aria-autocomplete="list"
+              aria-expanded={showSuggestions && Boolean(searchTerm.trim())}
+              aria-controls="country-search-results"
               autoComplete="off"
               onChange={(event) => {
                 setSearchTerm(event.target.value);
                 setShowSuggestions(true);
               }}
               onFocus={() => setShowSuggestions(true)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setShowSuggestions(false);
+              }}
             />
             <button
               type="submit"
               aria-label="Search"
               disabled={!searchTerm.trim() || filteredCountries.length === 0}
             >
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true">
-                <circle cx="10.8" cy="10.8" r="6.4" stroke="currentColor" strokeWidth="2" />
-                <path d="m15.5 15.5 4.1 4.1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              <svg
+                viewBox="0 0 24 24"
+                width="19"
+                height="19"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="10.8"
+                  cy="10.8"
+                  r="6.4"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                />
+                <path
+                  d="m15.5 15.5 4.1 4.1"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
               </svg>
             </button>
+
             {showSuggestions && searchTerm.trim() && (
-              <div className="hero-search-results">
+              <div
+                className="hero-search-results"
+                id="country-search-results"
+                role="listbox"
+                aria-label="Matching countries"
+              >
                 {loadingCountries ? (
-                  <p className="hero-search-message">Loading countries...</p>
+                  <p className="hero-search-message" role="status">
+                    Loading countries...
+                  </p>
                 ) : countryError ? (
-                  <p className="hero-search-message">{countryError}</p>
+                  <p className="hero-search-message" role="status">
+                    {countryError}
+                  </p>
                 ) : filteredCountries.length > 0 ? (
                   filteredCountries.map((country) => (
                     <button
                       type="button"
                       className="hero-search-result"
                       key={country._id}
+                      role="option"
+                      aria-selected="false"
                       onClick={() => openCountry(country)}
                     >
-                      <span>⌖</span>
+                      <span aria-hidden="true">⌖</span>
                       <span>{country.name}</span>
-                      <span className="result-arrow">→</span>
+                      <span className="result-arrow" aria-hidden="true">
+                        →
+                      </span>
                     </button>
                   ))
                 ) : (
-                  <p className="hero-search-message">No countries found. Try another name.</p>
+                  <p className="hero-search-message" role="status">
+                    No countries found. Try another name.
+                  </p>
                 )}
               </div>
             )}
@@ -181,10 +240,14 @@ const Hero = () => {
               <img src={place.image} alt={place.name} />
               <span className="hero-place-shade" />
               <span className="hero-place-info">
-                <strong><span>{place.icon}</span> {place.name}</strong>
+                <strong>
+                  <span aria-hidden="true">{place.icon}</span> {place.name}
+                </strong>
                 <small>{place.subtitle}</small>
               </span>
-              <span className="hero-place-arrow">➜</span>
+              <span className="hero-place-arrow" aria-hidden="true">
+                ➜
+              </span>
             </Link>
           ))}
         </div>
