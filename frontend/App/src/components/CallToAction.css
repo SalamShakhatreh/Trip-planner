@@ -1,9 +1,15 @@
-.cta-section .cta-content .cta-copy .cta-button {
-  background-color: #ffffff;
-  color: #603080;
+.cta-section a.cta-button,
+.cta-section a.cta-button:link,
+.cta-section a.cta-button:visited {
+  background-color: #ffffff !important;
+  color: #603080 !important;
+  -webkit-text-fill-color: #603080;
 }
 
-.cta-section .cta-content .cta-copy .cta-button:hover {
-  background-color: #f8f0ff;
-  color: #542573;
+.cta-section a.cta-button:hover,
+.cta-section a.cta-button:focus-visible,
+.cta-section a.cta-button:active {
+  background-color: #f8f0ff !important;
+  color: #542573 !important;
+  -webkit-text-fill-color: #542573;
 }
