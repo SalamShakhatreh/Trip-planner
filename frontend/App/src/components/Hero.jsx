@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./HeroSearch.css";
+import "./HeroLayout.css";
 
 const API_URL =
   import.meta.env.VITE_API_URL ||
