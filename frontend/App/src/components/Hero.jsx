@@ -30,7 +30,9 @@ const featuredPlaceConfig = [
 
 const Hero = () => {
   const [countries, setCountries] = useState([]);
-  const [featuredPlaces, setFeaturedPlaces] = useState([]);
+  const [featuredPlaces, setFeaturedPlaces] = useState(
+    featuredPlaceConfig.map((place) => ({ ...place, to: "/countries/Turkey" }))
+  );
   const [searchTerm, setSearchTerm] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [loadingCountries, setLoadingCountries] = useState(true);
@@ -74,9 +76,21 @@ const Hero = () => {
           })
           .filter(Boolean);
 
-        setFeaturedPlaces(matchedPlaces);
+        setFeaturedPlaces(
+          featuredPlaceConfig.map((place) =>
+            matchedPlaces.find((item) => item.name === place.name) || {
+              ...place,
+              to: "/countries/Turkey",
+            }
+          )
+        );
       } catch (error) {
-        setFeaturedPlaces([]);
+        setFeaturedPlaces(
+          featuredPlaceConfig.map((place) => ({
+            ...place,
+            to: "/countries/Turkey",
+          }))
+        );
       }
     };
 
@@ -115,7 +129,7 @@ const Hero = () => {
             <input
               type="text"
               value={searchTerm}
-              placeholder="Search for destinations..."
+              placeholder="Search for a country..."
               aria-label="Search for a country"
               autoComplete="off"
               onChange={(event) => {
