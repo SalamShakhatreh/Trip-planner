@@ -1,27 +1,32 @@
+import "./Features.css";
+
 const features = [
   {
     number: "01",
+    eyebrow: "PLAN WITH CLARITY",
     icon: "◷",
-    title: "Keep your budget in view",
+    title: "A trip that respects your budget",
     description:
-      "Shape a day-by-day itinerary while keeping your estimated travel costs visible as you plan.",
-    detail: "Budget-aware itineraries",
+      "Build a day-by-day itinerary and keep your estimated spending in view, so your plans feel exciting and realistic.",
+    detail: "Itinerary + estimated costs",
   },
   {
     number: "02",
+    eyebrow: "KEEP YOUR FINDS",
     icon: "♡",
-    title: "Save places for later",
+    title: "A collection of places you love",
     description:
-      "Collect destinations and places that catch your eye, then return to them when you are ready.",
-    detail: "A personal shortlist",
+      "Save destinations and places as you discover them, then keep your favourites together for the right trip.",
+    detail: "Your saved places",
   },
   {
     number: "03",
+    eyebrow: "MAKE IT YOURS",
     icon: "✧",
-    title: "Bring your travel memories together",
+    title: "Memories with a sense of place",
     description:
-      "Keep your travel photos connected to the countries and cities behind each experience.",
-    detail: "Your travel journal",
+      "Bring your travel photos together with the countries and cities where each memory happened.",
+    detail: "Photos linked to places",
   },
 ];
 
@@ -30,33 +35,33 @@ const Features = () => {
     <section className="features-section" id="features">
       <div className="container">
         <div className="features-intro">
-          <span className="eyebrow">THOUGHTFUL TOOLS FOR EVERY JOURNEY</span>
+          <span className="eyebrow">MORE THAN A PLACE TO MAKE PLANS</span>
           <h2>
-            The little details make <span>the journey.</span>
+            Make room for <span>the whole journey.</span>
           </h2>
           <p>
-            Keep the practical details and the moments that matter together,
-            from planning your spending to saving places and travel memories.
+            From the first outline to the memories you bring home, keep the
+            important parts of your travels connected in one place.
           </p>
         </div>
 
-        <div className="row g-4 features-grid">
+        <div className="features-grid">
           {features.map((feature) => (
-            <div className="col-md-6 col-lg-4" key={feature.number}>
-              <article className="feature-card">
-                <div className="feature-card-top">
-                  <span className="feature-number">{feature.number}</span>
-                  <span className="feature-icon" aria-hidden="true">
-                    {feature.icon}
-                  </span>
-                </div>
-                <h3>{feature.title}</h3>
-                <p>{feature.description}</p>
-                <div className="feature-card-bottom">
-                  <span>{feature.detail}</span>
-                </div>
-              </article>
-            </div>
+            <article className="feature-card" key={feature.number}>
+              <div className="feature-card-top">
+                <span className="feature-number">{feature.number}</span>
+                <span className="feature-icon" aria-hidden="true">
+                  {feature.icon}
+                </span>
+              </div>
+              <span className="feature-card-eyebrow">{feature.eyebrow}</span>
+              <h3>{feature.title}</h3>
+              <p>{feature.description}</p>
+              <div className="feature-card-bottom">
+                <span className="feature-card-line" />
+                <span>{feature.detail}</span>
+              </div>
+            </article>
           ))}
         </div>
       </div>
