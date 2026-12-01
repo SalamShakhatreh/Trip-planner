@@ -37,7 +37,6 @@ const Nav = () => {
                   )}
                 </span>
                 <span>My Profile</span>
-                <span className="nav-chevron">⌄</span>
               </Link>
               <button type="button" className="nav-logout" onClick={handleLogout}>
                 Log Out <span>↪</span>
