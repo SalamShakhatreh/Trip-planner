@@ -16,7 +16,7 @@ const Footer = () => {
           <div className="footer-links-group">
             <span className="footer-heading">Explore</span>
             <Link to="/explore-countries">Countries</Link>
-            <Link to="/#features">Why Wanderly</Link>
+            <a href="/#features">Why Wanderly</a>
           </div>
 
           <div className="footer-links-group">
