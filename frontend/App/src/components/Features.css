@@ -1,159 +1,151 @@
 .features-section {
-  position: relative;
-  padding: 112px 0 120px;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 8% 15%, rgba(189, 150, 218, 0.13), transparent 31%),
-    linear-gradient(180deg, #fff 0%, #fbf8fd 100%);
+  padding: 94px 0 102px;
+  background: #fbf9fc;
 }
 
 .features-section .features-intro {
-  max-width: 700px;
-  margin: 0 auto 58px;
-  text-align: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.75fr);
+  align-items: end;
+  gap: 48px;
+  max-width: 1000px;
+  margin: 0 auto 43px;
 }
 
 .features-section .features-intro .eyebrow {
   display: inline-block;
-  margin-bottom: 17px;
-  color: #8a42bd;
-  font-size: 0.7rem;
+  margin-bottom: 14px;
+  color: #8950a8;
+  font-size: 0.68rem;
   font-weight: 800;
-  letter-spacing: 2.4px;
+  letter-spacing: 2px;
 }
 
 .features-section .features-intro h2 {
-  margin: 0 0 17px;
+  max-width: 610px;
+  margin: 0;
   color: #302044;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(2.35rem, 4.3vw, 3.5rem);
+  font-size: clamp(2.1rem, 3.8vw, 3.15rem);
   font-weight: 700;
-  letter-spacing: -1.7px;
-  line-height: 1.12;
+  letter-spacing: -1.35px;
+  line-height: 1.14;
 }
 
 .features-section .features-intro h2 span {
-  color: #9148c4;
+  color: #9148b7;
   font-style: italic;
 }
 
-.features-section .features-intro p {
-  max-width: 590px;
-  margin: 0 auto;
-  color: #797184;
-  font-size: 1rem;
+.features-section .features-intro > p {
+  max-width: 390px;
+  margin: 0 0 5px;
+  color: #81798d;
+  font-size: 0.96rem;
   line-height: 1.85;
 }
 
 .features-section .features-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
+  gap: 18px;
 }
 
 .features-section .features-grid .feature-card {
-  position: relative;
   display: flex;
-  min-height: 350px;
+  min-height: 270px;
   flex-direction: column;
-  padding: 32px 30px 27px;
-  overflow: hidden;
-  border: 1px solid #eee5f4;
-  border-radius: 23px;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 12px 38px rgba(51, 32, 70, 0.045);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-}
-
-.features-section .features-grid .feature-card::after {
-  position: absolute;
-  right: -52px;
-  bottom: -72px;
-  width: 170px;
-  height: 170px;
-  border: 1px solid rgba(133, 55, 184, 0.09);
-  border-radius: 50%;
-  content: "";
-  pointer-events: none;
+  padding: 27px 27px 23px;
+  border: 1px solid #eee7f2;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 7px 24px rgba(48, 32, 68, 0.035);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .features-section .features-grid .feature-card .feature-card-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  margin-bottom: 35px;
-}
-
-.features-section .features-grid .feature-card .feature-number {
-  color: #b7a9c4;
-  font-family: Georgia, serif;
-  font-size: 0.9rem;
-  letter-spacing: 1px;
+  margin-bottom: 28px;
 }
 
 .features-section .features-grid .feature-card .feature-icon {
   display: grid;
-  width: 58px;
-  height: 58px;
+  width: 48px;
+  height: 48px;
   place-items: center;
-  border: 1px solid #eadcf5;
-  border-radius: 19px;
-  background: linear-gradient(145deg, #f7effc, #eee0f7);
-  color: #8537b8;
-  font-size: 1.7rem;
+  border-radius: 15px;
+  background: #f5edf9;
+  color: #8544a8;
+  font-size: 1.5rem;
 }
 
-.features-section .features-grid .feature-card .feature-card-eyebrow {
-  margin-bottom: 11px;
-  color: #9148c4;
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 1.7px;
+.features-section .features-grid .feature-card .feature-number {
+  color: #b9adbf;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.88rem;
+  letter-spacing: 1px;
 }
 
 .features-section .features-grid .feature-card h3 {
-  max-width: 290px;
-  margin: 0 0 13px;
-  color: #302044;
-  font-size: 1.27rem;
+  margin: 0 0 10px;
+  color: #342448;
+  font-size: 1.16rem;
   font-weight: 750;
-  letter-spacing: -0.3px;
+  letter-spacing: -0.25px;
   line-height: 1.4;
 }
 
 .features-section .features-grid .feature-card p {
-  margin: 0 0 28px;
+  margin: 0 0 24px;
   color: #81798d;
-  font-size: 0.93rem;
-  line-height: 1.85;
+  font-size: 0.9rem;
+  line-height: 1.75;
 }
 
 .features-section .features-grid .feature-card .feature-card-bottom {
   display: flex;
   align-items: center;
-  gap: 11px;
+  justify-content: space-between;
+  gap: 12px;
   margin-top: auto;
-  padding-top: 18px;
-  border-top: 1px solid #f0ebf4;
-  color: #6f368f;
-  font-size: 0.79rem;
-  font-weight: 750;
+  padding-top: 15px;
+  border-top: 1px solid #f1edf3;
+  color: #794493;
+  font-size: 0.76rem;
+  font-weight: 700;
 }
 
 .features-section .features-grid .feature-card .feature-card-line {
   width: 25px;
   height: 2px;
+  flex: 0 0 auto;
   border-radius: 2px;
-  background: #a66bc8;
+  background: #b58bc9;
 }
 
 .features-section .features-grid .feature-card:hover {
-  transform: translateY(-6px);
-  border-color: #e1c9f0;
-  box-shadow: 0 18px 42px rgba(92, 42, 137, 0.09);
+  transform: translateY(-4px);
+  border-color: #e2d1eb;
+  box-shadow: 0 13px 30px rgba(76, 42, 96, 0.075);
 }
 
 @media (max-width: 900px) {
+  .features-section {
+    padding: 78px 0 84px;
+  }
+
+  .features-section .features-intro {
+    grid-template-columns: 1fr;
+    gap: 17px;
+    margin-bottom: 34px;
+  }
+
+  .features-section .features-intro > p {
+    max-width: 580px;
+  }
+
   .features-section .features-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -161,33 +153,34 @@
 
 @media (max-width: 575px) {
   .features-section {
-    padding: 76px 0 82px;
+    padding: 66px 0 72px;
   }
 
   .features-section .features-intro {
-    margin-bottom: 38px;
+    gap: 13px;
+    margin-bottom: 27px;
   }
 
   .features-section .features-intro h2 {
-    font-size: 2.25rem;
+    font-size: 2.15rem;
   }
 
-  .features-section .features-intro p {
-    font-size: 0.92rem;
+  .features-section .features-intro > p {
+    font-size: 0.9rem;
   }
 
   .features-section .features-grid {
     grid-template-columns: 1fr;
-    gap: 15px;
+    gap: 13px;
   }
 
   .features-section .features-grid .feature-card {
     min-height: 0;
-    padding: 27px 24px 22px;
+    padding: 23px 22px 20px;
   }
 
   .features-section .features-grid .feature-card .feature-card-top {
-    margin-bottom: 26px;
+    margin-bottom: 21px;
   }
 }
 
