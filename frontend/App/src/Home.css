@@ -989,3 +989,444 @@
     transition: none;
   }
 }
+
+
+/* Final Home page visual system */
+:root {
+  --wanderly-ink: #302044;
+  --wanderly-muted: #81798d;
+  --wanderly-purple: #8537b8;
+  --wanderly-soft: #fbf8fd;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  color: var(--wanderly-ink);
+  background: #fff;
+}
+
+.site-header {
+  top: 22px;
+  left: 4%;
+  width: 92%;
+}
+
+.home-navbar {
+  min-height: 66px;
+  padding: 9px 22px;
+  border-color: rgba(255, 255, 255, 0.84);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 12px 38px rgba(37, 24, 54, 0.13);
+}
+
+.home-brand {
+  font-size: 1.12rem;
+  letter-spacing: -0.35px;
+}
+
+.home-brand-mark {
+  width: 38px;
+  height: 38px;
+  background: #f7effc;
+}
+
+.navbar-links {
+  gap: clamp(18px, 2.8vw, 36px);
+}
+
+.navbar-links a {
+  font-size: 0.84rem;
+  transition: color 0.2s ease;
+}
+
+.nav-actions {
+  gap: 15px;
+}
+
+.nav-logout {
+  min-height: 39px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: #71339b;
+}
+
+.nav-logout:hover {
+  background: #542573;
+}
+
+.hero-section {
+  height: min(68vw, 790px);
+  min-height: 650px;
+  overflow: hidden;
+  background: #e8d5dc;
+}
+
+.hero-backdrop {
+  background-image:
+    linear-gradient(90deg, rgba(255, 248, 244, 0.78) 0%, rgba(255, 248, 244, 0.48) 42%, rgba(38, 24, 48, 0.06) 100%),
+    linear-gradient(0deg, rgba(28, 18, 39, 0.18), transparent 36%),
+    url("/photos/Turkey.png");
+  background-position: center 52%;
+  background-size: cover;
+  transform: scale(1.015);
+}
+
+.hero-inner {
+  width: min(100% - 112px, 1280px);
+}
+
+.hero-copy {
+  top: 25%;
+  width: min(58%, 660px);
+}
+
+.hero-script {
+  margin-bottom: 19px;
+  color: #65417b;
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+}
+
+.hero-copy h1 {
+  max-width: 660px;
+  color: #2c1e3b;
+  font-size: clamp(3.5rem, 6.2vw, 6rem);
+  letter-spacing: -3.8px;
+  line-height: 0.98;
+}
+
+.hero-copy h1 span {
+  color: #873ab5;
+}
+
+.hero-tagline {
+  margin-top: 19px;
+  color: #58466a;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+}
+
+.hero-inner > .hero-search-wrapper {
+  top: 66%;
+  width: min(100%, 475px);
+  max-width: 475px;
+}
+
+.hero-featured-places {
+  right: 0;
+  bottom: 26px;
+  left: auto;
+  width: min(59%, 690px);
+  gap: 13px;
+}
+
+.hero-place-card {
+  height: clamp(112px, 13vw, 158px);
+  border: 3px solid rgba(255, 255, 255, 0.86);
+  border-radius: 18px;
+  box-shadow: 0 14px 34px rgba(24, 17, 39, 0.2);
+}
+
+.hero-place-card img {
+  transition: transform 0.55s ease;
+}
+
+.hero-place-card:hover img {
+  transform: scale(1.07);
+}
+
+.hero-place-shade {
+  inset: 10% 0 0;
+  background: linear-gradient(180deg, transparent 10%, rgba(17, 15, 28, 0.78) 100%);
+}
+
+.hero-place-info {
+  right: 30px;
+  bottom: 12px;
+  left: 13px;
+  gap: 5px;
+}
+
+.hero-place-info strong {
+  font-size: clamp(0.75rem, 1vw, 0.92rem);
+}
+
+.hero-place-info small {
+  font-size: clamp(0.58rem, 0.74vw, 0.7rem);
+}
+
+.features-section {
+  padding: 112px 0 120px;
+  background:
+    radial-gradient(ellipse at 8% 15%, rgba(189, 150, 218, 0.13), transparent 31%),
+    linear-gradient(180deg, #fff 0%, #fbf8fd 100%);
+}
+
+.features-intro {
+  margin-bottom: 58px;
+}
+
+.features-intro .eyebrow,
+.cta-content .eyebrow {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 2.4px;
+}
+
+.features-intro h2 {
+  font-size: clamp(2.35rem, 4.3vw, 3.5rem);
+  letter-spacing: -1.7px;
+}
+
+.features-intro p {
+  color: #797184;
+  font-size: 1rem;
+}
+
+.feature-card {
+  min-height: 310px;
+  padding: 32px 30px 25px;
+  border-color: #eee5f4;
+  border-radius: 22px;
+  box-shadow: 0 12px 38px rgba(51, 32, 70, 0.045);
+}
+
+.feature-card-top {
+  margin-bottom: 34px;
+}
+
+.feature-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #f7effc, #eee0f7);
+}
+
+.feature-card h3 {
+  font-size: 1.22rem;
+  letter-spacing: -0.25px;
+}
+
+.feature-card p {
+  color: #81798d;
+  font-size: 0.94rem;
+  line-height: 1.85;
+}
+
+.feature-card-bottom {
+  padding-top: 18px;
+  font-size: 0.81rem;
+}
+
+.cta-section {
+  padding: 78px 0 104px;
+  background: #fbf8fd;
+}
+
+.cta-content {
+  min-height: 390px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 72px 32px;
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 12% 100%, rgba(195, 148, 226, 0.2), transparent 34%),
+    radial-gradient(circle at 92% 8%, rgba(212, 175, 236, 0.22), transparent 28%),
+    linear-gradient(120deg, #2f203e 0%, #51306b 58%, #77439b 100%);
+}
+
+.cta-content h2 {
+  font-size: clamp(2.35rem, 4.4vw, 3.65rem);
+}
+
+.cta-content p {
+  font-size: 1rem;
+}
+
+.cta-button {
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 14px;
+}
+
+.site-footer {
+  background: #fff;
+}
+
+.footer-main {
+  padding: 62px 0 48px;
+}
+
+.footer-brand {
+  font-size: 1.22rem;
+}
+
+.footer-brand-block p {
+  max-width: 360px;
+  font-size: 0.92rem;
+}
+
+.footer-heading {
+  font-size: 0.9rem;
+}
+
+.footer-links-group a {
+  font-size: 0.9rem;
+}
+
+.footer-bottom {
+  min-height: 68px;
+}
+
+@media (max-width: 900px) {
+  .site-header {
+    top: 14px;
+    left: 3%;
+    width: 94%;
+  }
+
+  .hero-section {
+    height: 720px;
+    min-height: 720px;
+  }
+
+  .hero-inner {
+    width: calc(100% - 64px);
+  }
+
+  .hero-copy {
+    top: 23%;
+    width: min(70%, 560px);
+  }
+
+  .hero-inner > .hero-search-wrapper {
+    top: 61%;
+    width: min(100%, 450px);
+  }
+
+  .hero-featured-places {
+    right: 0;
+    bottom: 22px;
+    left: 0;
+    width: 100%;
+  }
+
+  .hero-place-card {
+    height: 118px;
+  }
+}
+
+@media (max-width: 575px) {
+  .site-header {
+    top: 9px;
+    left: 3%;
+    width: 94%;
+  }
+
+  .home-navbar {
+    border-radius: 17px;
+  }
+
+  .hero-section {
+    height: 820px;
+    min-height: 820px;
+  }
+
+  .hero-backdrop {
+    background-image:
+      linear-gradient(180deg, rgba(255, 248, 244, 0.72) 0%, rgba(255, 248, 244, 0.42) 48%, rgba(30, 20, 40, 0.08) 100%),
+      url("/photos/Turkey.png");
+    background-position: 59% center;
+  }
+
+  .hero-inner {
+    width: calc(100% - 34px);
+  }
+
+  .hero-copy {
+    top: 19%;
+    width: 100%;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(3rem, 13vw, 4.2rem);
+    letter-spacing: -2.4px;
+  }
+
+  .hero-tagline {
+    margin-top: 13px;
+  }
+
+  .hero-inner > .hero-search-wrapper {
+    top: 48%;
+    bottom: auto;
+    width: 100%;
+    max-width: none;
+  }
+
+  .hero-featured-places {
+    right: 0;
+    bottom: 15px;
+    left: 0;
+    width: 100%;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .hero-place-card {
+    height: 88px;
+  }
+
+  .hero-place-info {
+    bottom: 8px;
+  }
+
+  .features-section {
+    padding: 76px 0 82px;
+  }
+
+  .features-intro {
+    margin-bottom: 38px;
+  }
+
+  .features-intro h2 {
+    font-size: 2.25rem;
+  }
+
+  .feature-card {
+    min-height: 260px;
+    padding: 27px 24px 22px;
+  }
+
+  .cta-section {
+    padding: 48px 0 64px;
+  }
+
+  .cta-content {
+    min-height: 0;
+    padding: 54px 23px;
+    border-radius: 22px;
+  }
+
+  .cta-content h2 {
+    font-size: 2.25rem;
+  }
+
+  .footer-main {
+    padding: 42px 0 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-place-card img,
+  .feature-card,
+  .feature-card-arrow,
+  .cta-button,
+  .cta-button span,
+  .footer-links-group a {
+    transition: none;
+  }
+}
