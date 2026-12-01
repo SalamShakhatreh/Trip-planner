@@ -1,32 +1,27 @@
-import { Link } from "react-router-dom";
-
 const features = [
   {
     number: "01",
-    icon: "✦",
-    title: "Discover places worth the journey",
+    icon: "◷",
+    title: "Keep your budget in view",
     description:
-      "Explore countries, discover cities, and find activities that make every trip your own.",
-    detail: "Explore destinations",
-    to: "/explore-countries",
+      "Shape a day-by-day itinerary while keeping your estimated travel costs visible as you plan.",
+    detail: "Budget-aware itineraries",
   },
   {
     number: "02",
-    icon: "⌁",
-    title: "Plan every detail with ease",
+    icon: "♡",
+    title: "Save places for later",
     description:
-      "Build your itinerary, organize each day, and keep your estimated travel budget in view.",
-    detail: "Start planning",
-    to: "/plan-trip",
+      "Collect destinations and places that catch your eye, then return to them when you are ready.",
+    detail: "A personal shortlist",
   },
   {
     number: "03",
-    icon: "♡",
-    title: "Keep your travel memories",
+    icon: "✧",
+    title: "Bring your travel memories together",
     description:
-      "Save places you love and keep the photos and experiences that inspire your next adventure.",
-    detail: "Visit your profile",
-    to: "/profile",
+      "Keep your travel photos connected to the countries and cities behind each experience.",
+    detail: "Your travel journal",
   },
 ];
 
@@ -35,13 +30,13 @@ const Features = () => {
     <section className="features-section" id="features">
       <div className="container">
         <div className="features-intro">
-          <span className="eyebrow">MORE THAN JUST A TRIP</span>
+          <span className="eyebrow">THOUGHTFUL TOOLS FOR EVERY JOURNEY</span>
           <h2>
-            Make every journey <span>your own.</span>
+            The little details make <span>the journey.</span>
           </h2>
           <p>
-            From the first spark of inspiration to the memories you bring home,
-            everything you need for a better-planned adventure is in one place.
+            Keep the practical details and the moments that matter together,
+            from planning your spending to saving places and travel memories.
           </p>
         </div>
 
@@ -57,12 +52,9 @@ const Features = () => {
                 </div>
                 <h3>{feature.title}</h3>
                 <p>{feature.description}</p>
-                <Link className="feature-card-bottom" to={feature.to}>
+                <div className="feature-card-bottom">
                   <span>{feature.detail}</span>
-                  <span className="feature-card-arrow" aria-hidden="true">
-                    ↗
-                  </span>
-                </Link>
+                </div>
               </article>
             </div>
           ))}
