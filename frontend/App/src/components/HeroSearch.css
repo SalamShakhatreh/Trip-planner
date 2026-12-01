@@ -1,37 +1,40 @@
 .hero-search-wrapper {
   position: relative;
-  max-width: 420px;
-  margin: 0;
   z-index: 20;
+  width: min(100%, 475px);
+  max-width: 475px;
+  margin: 0;
 }
 
 .hero-search-form {
   display: flex;
+  min-height: 62px;
   align-items: center;
-  gap: 9px;
-  min-height: 49px;
-  padding: 5px 6px 5px 15px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 28px;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 8px 22px rgba(49, 32, 80, 0.16);
+  gap: 12px;
+  padding: 7px 8px 7px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 16px 38px rgba(42, 27, 61, 0.2);
+  backdrop-filter: blur(14px);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.hero-search-icon {
-  color: #6c5a83;
-  font-size: 1.25rem;
-  line-height: 1;
+.hero-search-form:focus-within {
+  border-color: #c9a5df;
+  box-shadow: 0 0 0 4px rgba(133, 55, 184, 0.14), 0 16px 38px rgba(42, 27, 61, 0.2);
 }
 
 .hero-search-form input {
   flex: 1;
   width: 100%;
   min-width: 0;
+  padding: 0;
   border: 0;
   outline: 0;
   background: transparent;
   color: #382b50;
-  font-size: 0.8rem;
+  font-size: 0.94rem;
 }
 
 .hero-search-form input::placeholder {
@@ -40,21 +43,27 @@
 
 .hero-search-form button {
   display: grid;
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
   place-items: center;
   border: 0;
-  border-radius: 50%;
-  background: #8417c9;
+  border-radius: 13px;
+  background: #7837a0;
   color: #fff;
-  font-size: 1.2rem;
-  line-height: 1;
-  transition: background 0.2s ease;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .hero-search-form button:hover:not(:disabled) {
-  background: #6810a5;
+  transform: translateY(-1px);
+  background: #542573;
+}
+
+.hero-search-form button:focus-visible,
+.hero-search-result:focus-visible {
+  outline: 3px solid #cda8e8;
+  outline-offset: 3px;
 }
 
 .hero-search-form button:disabled {
@@ -62,30 +71,36 @@
   opacity: 0.55;
 }
 
+.hero-search-form button svg {
+  display: block;
+}
+
 .hero-search-results {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 10px);
   right: 0;
   left: 0;
+  z-index: 30;
   overflow: hidden;
   border: 1px solid #eadff4;
-  border-radius: 14px;
+  border-radius: 16px;
   background: #fff;
-  box-shadow: 0 15px 35px rgba(36, 22, 57, 0.2);
+  box-shadow: 0 18px 40px rgba(36, 22, 57, 0.2);
 }
 
 .hero-search-result {
   display: flex;
+  width: 100%;
   align-items: center;
   gap: 12px;
-  width: 100%;
-  padding: 12px 15px;
+  padding: 14px 17px;
   border: 0;
   border-bottom: 1px solid #f2edf7;
   background: #fff;
   color: #493b60;
   text-align: left;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
+  cursor: pointer;
   transition: background 0.2s ease;
 }
 
@@ -104,21 +119,33 @@
 
 .hero-search-message {
   margin: 0;
-  padding: 13px 15px;
+  padding: 14px 17px;
   color: #81798d;
-  font-size: 0.85rem;
+  font-size: 0.88rem;
 }
 
 @media (max-width: 575px) {
-  .hero-search-wrapper {
-    width: 100%;
-  }
-
   .hero-search-form {
-    min-height: 46px;
+    min-height: 56px;
+    padding: 6px 7px 6px 17px;
+    border-radius: 15px;
   }
 
   .hero-search-form input {
-    font-size: 0.78rem;
+    font-size: 0.84rem;
+  }
+
+  .hero-search-form button {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-search-form,
+  .hero-search-form button,
+  .hero-search-result {
+    transition: none;
   }
 }
