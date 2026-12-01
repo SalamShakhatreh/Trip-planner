@@ -1,0 +1,12 @@
+.hero-featured-places {
+  right: auto;
+  left: 0;
+}
+
+@media (max-width: 900px) {
+  .hero-featured-places {
+    right: 0;
+    left: 0;
+    width: 100%;
+  }
+}
