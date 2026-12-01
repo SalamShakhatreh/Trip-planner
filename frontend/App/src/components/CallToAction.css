@@ -1,0 +1,9 @@
+.cta-section .cta-content .cta-copy .cta-button {
+  background-color: #ffffff;
+  color: #603080;
+}
+
+.cta-section .cta-content .cta-copy .cta-button:hover {
+  background-color: #f8f0ff;
+  color: #542573;
+}
