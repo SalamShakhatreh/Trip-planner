@@ -9,24 +9,24 @@ const API_URL =
 
 const featuredPlaces = [
   {
-    name: "Turkey",
+    name: "Istanbul",
     subtitle: "Where East meets West",
-    image: "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=700&q=85",
-    to: "/countries/Turkey",
+    image: "/photos/Istanbul.jpg",
+    to: "/destinations/Istanbul",
+    icon: "⌖",
+  },
+  {
+    name: "Trabzon",
+    subtitle: "Nature, mountains & serenity",
+    image: "/photos/Trabzon.jpg",
+    to: "/destinations/Trabzon",
     icon: "⌖",
   },
   {
     name: "Cappadocia",
     subtitle: "A dream above the clouds",
-    image: "https://images.unsplash.com/photo-1570939274717-7EDA62B7A4B?auto=format&fit=crop&w=700&q=85",
+    image: "/photos/Capadoccia.jpg",
     to: "/destinations/Cappadocia",
-    icon: "⌖",
-  },
-  {
-    name: "Antalya",
-    subtitle: "Sun, Sea & History",
-    image: "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=700&q=85",
-    to: "/destinations/Antalya",
     icon: "⌖",
   },
 ];

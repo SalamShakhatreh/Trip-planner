@@ -1,3 +1,4 @@
+
 .site-header {
   position: absolute;
   top: 12px;
@@ -166,7 +167,7 @@
   inset: 0;
   background-image:
     linear-gradient(90deg, rgba(255, 226, 214, 0.16) 0%, rgba(255, 226, 214, 0.02) 54%, rgba(35, 23, 55, 0.04) 100%),
-    url("https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=2200&q=90");
+    url("/photos/Turkey.png");
   background-position: center 48%;
   background-size: cover;
 }
@@ -227,10 +228,14 @@
   letter-spacing: 0.2px;
 }
 
-.hero-search-wrapper {
-  position: relative;
+.hero-inner > .hero-search-wrapper {
+  position: absolute;
+  left: 0;
+  bottom: calc(20px + clamp(82px, 11vw, 145px) + 24px);
   z-index: 20;
   width: min(100%, 420px);
+  max-width: 420px;
+  margin: 0;
 }
 
 .hero-featured-places {
@@ -430,6 +435,10 @@
     width: min(62%, 440px);
   }
 
+  .hero-search-wrapper {
+    bottom: calc(18px + clamp(82px, 11vw, 145px) + 24px);
+  }
+
   .hero-featured-places {
     bottom: 18px;
     gap: 9px;
@@ -485,8 +494,8 @@
   }
 
   .hero-section {
-    height: 620px;
-    min-height: 620px;
+    height: 760px;
+    min-height: 760px;
   }
 
   .hero-backdrop {
@@ -498,7 +507,7 @@
   }
 
   .hero-copy {
-    top: 25%;
+    top: 17%;
     width: 92%;
   }
 
@@ -512,6 +521,12 @@
 
   .hero-tagline {
     font-size: 1rem;
+  }
+
+  .hero-inner > .hero-search-wrapper {
+    bottom: 292px;
+    width: 100%;
+    max-width: none;
   }
 
   .hero-featured-places {
