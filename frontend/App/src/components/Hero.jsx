@@ -143,7 +143,10 @@ const Hero = () => {
               aria-label="Search"
               disabled={!searchTerm.trim() || filteredCountries.length === 0}
             >
-              ⌕
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.4" stroke="currentColor" strokeWidth="2" />
+                <path d="m15.5 15.5 4.1 4.1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
             </button>
             {showSuggestions && searchTerm.trim() && (
               <div className="hero-search-results">
