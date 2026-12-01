@@ -185,7 +185,7 @@
   top: 23%;
   left: 0;
   z-index: 5;
-  width: min(44%, 460px);
+  width: min(56%, 620px);
   color: #29204e;
 }
 
@@ -231,7 +231,8 @@
 .hero-inner > .hero-search-wrapper {
   position: absolute;
   left: 0;
-  bottom: calc(20px + clamp(82px, 11vw, 145px) + 24px);
+  top: 68%;
+  bottom: auto;
   z-index: 20;
   width: min(100%, 420px);
   max-width: 420px;
@@ -524,6 +525,7 @@
   }
 
   .hero-inner > .hero-search-wrapper {
+    top: auto;
     bottom: 292px;
     width: 100%;
     max-width: none;
