@@ -1,29 +1,43 @@
+
+import { Link } from "react-router-dom";
 import "./Features.css";
 
 const features = [
   {
     number: "01",
-    icon: "◷",
-    title: "Plan within your budget",
+    label: "PLAN YOUR JOURNEY",
+    location: "Istanbul, Türkiye",
+    title: "Turn your travel ideas into a real journey.",
     description:
-      "Create a day-by-day itinerary and keep your estimated costs in sight.",
-    detail: "Smart trip planning",
+      "Create your itinerary, organise your days, and keep your estimated budget in sight.",
+    action: "Start planning",
+    to: "/plan-trip",
+    image: "/photos/Istanbul.jpg",
+    className: "feature-card-plan",
   },
   {
     number: "02",
-    icon: "♡",
-    title: "Keep favourite places close",
+    label: "DISCOVER THE WORLD",
+    location: "Santorini, Greece",
+    title: "Find places that make you want to explore.",
     description:
-      "Save the destinations and places you discover, ready for your next trip.",
-    detail: "Personal saved list",
+      "Explore countries and discover destinations for your next adventure.",
+    action: "Explore countries",
+    to: "/explore-countries",
+    image: "/photos/Santorini.jpg",
+    className: "feature-card-discover",
   },
   {
     number: "03",
-    icon: "✧",
-    title: "Keep your memories together",
+    label: "KEEP YOUR MEMORIES",
+    location: "Trabzon, Türkiye",
+    title: "Every journey deserves to be remembered.",
     description:
-      "Organise travel photos around the countries and cities you have visited.",
-    detail: "Travel photo journal",
+      "Collect your travel photos and keep your favourite moments together.",
+    action: "View travel photos",
+    to: "/profile?section=photos",
+    image: "/photos/Trabzon.jpg",
+    className: "feature-card-memories",
   },
 ];
 
@@ -33,33 +47,73 @@ const Features = () => {
       <div className="container">
         <div className="features-intro">
           <div className="features-intro-copy">
-            <span className="eyebrow">MADE FOR THE WAY YOU TRAVEL</span>
+            <span className="eyebrow">
+              MADE FOR YOUR NEXT ADVENTURE
+            </span>
+
             <h2>
-              Every part of your journey, <span>in one place.</span>
+              More than a trip.
+              <span> A whole journey.</span>
             </h2>
           </div>
+
           <p>
-            Plan thoughtfully, save the places that inspire you, and keep the
-            memories that make every trip yours.
+            Discover new places, plan your next adventure, and keep
+            the memories that make every journey special.
           </p>
         </div>
 
+       
+
         <div className="features-grid">
           {features.map((feature) => (
-            <article className="feature-card" key={feature.number}>
-              <div className="feature-card-top">
-                <span className="feature-icon" aria-hidden="true">
-                  {feature.icon}
+            <Link
+              to={feature.to}
+              className={`feature-card ${feature.className}`}
+              key={feature.number}
+              aria-label={`${feature.title} - ${feature.action}`}
+            >
+              <img
+                src={feature.image}
+                alt=""
+                className="feature-card-image"
+                loading="lazy"
+              />
+
+              <div className="feature-card-shade" />
+
+              <div className="feature-card-header">
+                <span className="feature-card-label">
+                  {feature.label}
                 </span>
-                <span className="feature-number">{feature.number}</span>
+
+                <span className="feature-card-number">
+                  {feature.number}
+                </span>
               </div>
-              <h3>{feature.title}</h3>
-              <p>{feature.description}</p>
-              <div className="feature-card-bottom">
-                <span>{feature.detail}</span>
-                <span className="feature-card-line" />
+
+              <div className="feature-card-content">
+                <span className="feature-card-location">
+                  <span aria-hidden="true">⌖</span>
+                  {feature.location}
+                </span>
+
+                <h3>{feature.title}</h3>
+
+                <p>{feature.description}</p>
+
+                <span className="feature-card-action">
+                  {feature.action}
+
+                  <span
+                    className="feature-card-arrow"
+                    aria-hidden="true"
+                  >
+                    ↗
+                  </span>
+                </span>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
       </div>
