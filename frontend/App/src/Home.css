@@ -788,22 +788,6 @@ html {
   }
 }
 
-.hero-ai-link {
-  display: inline-block;
-  margin-top: 10px;
-  padding: 5px 12px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.9);
-  color: #542573;
-  font-size: 0.82rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.hero-ai-link:hover {
-  color: #8537b8;
-}
-
 #how-it-works,
 #features {
   scroll-margin-top: 90px;

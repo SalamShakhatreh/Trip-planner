@@ -233,9 +233,6 @@ const Hero = () => {
               </div>
             )}
           </form>
-          <Link className="hero-ai-link" to="/plan-trip">
-            ✨ Or let AI build your itinerary →
-          </Link>
         </div>
 
         <div className="hero-featured-places">
