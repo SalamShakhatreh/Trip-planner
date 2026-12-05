@@ -7,10 +7,10 @@ const features = [
     number: "01",
     label: "PLAN YOUR JOURNEY",
     location: "Cappadocia, Türkiye",
-    title: "Let AI turn your ideas into a real journey.",
+    title: "Turn your travel ideas into a real journey.",
     description:
-      "Share your destination, dates and budget, and get a day-by-day itinerary made for you.",
-    action: "Plan with AI",
+      "Create your itinerary, organise your days, and keep your estimated budget in sight.",
+    action: "Start planning",
     to: "/plan-trip",
     image: "/photos/Cappadocia.jpg",
     className: "feature-card-plan",

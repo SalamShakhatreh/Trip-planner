@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import "./HowItWorks.css";
 
 const steps = [
@@ -34,10 +33,6 @@ const HowItWorks = () => {
             </li>
           ))}
         </ol>
-
-        <Link className="how-button" to="/plan-trip">
-          Plan with AI ✨
-        </Link>
       </div>
     </section>
   );

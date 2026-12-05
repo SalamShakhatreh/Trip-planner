@@ -23,7 +23,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 22px;
-  margin: 0 0 36px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -59,22 +59,6 @@
   color: #625a6f;
   font-size: 0.95rem;
   line-height: 1.7;
-}
-
-.how-button {
-  display: inline-block;
-  padding: 15px 30px;
-  border-radius: 14px;
-  background: #71339b;
-  color: #fff;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.how-button:hover,
-.how-button:focus-visible {
-  background: #542573;
-  color: #fff;
 }
 
 @media (max-width: 767px) {
