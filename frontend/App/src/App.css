@@ -133,8 +133,7 @@ a:focus-visible {
   margin-bottom: 38px;
 }
 
-.section-heading h2,
-.cta-content h2 {
+.section-heading h2 {
   margin: 0;
   color: #172b4d;
   font-size: clamp(2rem, 3.5vw, 2.8rem);
@@ -209,35 +208,6 @@ a:focus-visible {
   font-weight: 800;
 }
 
-.cta-content {
-  position: relative;
-  overflow: hidden;
-  padding: 65px 25px;
-  border-radius: 24px;
-  background:
-    radial-gradient(
-      circle at 90% 10%,
-      rgba(96, 165, 250, 0.3),
-      transparent 30%
-    ),
-    linear-gradient(125deg, #172b4d, #1e40af);
-  text-align: center;
-}
-
-.cta-content .eyebrow {
-  color: #bfdbfe;
-}
-
-.cta-content h2 {
-  color: #ffffff;
-}
-
-.cta-content p {
-  margin: 16px 0 26px;
-  color: #dbeafe;
-  line-height: 1.8;
-}
-
 .back-home {
   position: absolute;
   top: 25px;
@@ -290,14 +260,8 @@ a:focus-visible {
     gap: 15px;
   }
 
-.section-heading h2,
-  .cta-content h2 {
+.section-heading h2 {
     font-size: 2rem;
-  }
-
-.cta-content {
-    padding: 48px 20px;
-    border-radius: 18px;
   }
 
 .back-home {

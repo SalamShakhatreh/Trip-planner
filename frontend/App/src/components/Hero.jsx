@@ -13,90 +13,59 @@ const featuredPlaceConfig = [
     name: "Istanbul",
     subtitle: "Where East meets West",
     image: "/photos/Istanbul.jpg",
-    icon: "⌖",
+    country: "Turkey",
   },
   {
-    name: "Trabzon",
-    subtitle: "Nature, mountains & serenity",
-    image: "/photos/Trabzon.jpg",
-    icon: "⌖",
+    name: "Petra",
+    subtitle: "The rose-red city",
+    image: "/photos/Petra.jpg",
+    country: "Jordan",
   },
   {
-    name: "Cappadocia",
-    subtitle: "A dream above the clouds",
-    image: "/photos/Capadoccia.jpg",
-    icon: "⌖",
+    name: "Santorini",
+    subtitle: "Blue seas and sunsets",
+    image: "/photos/Santorini.jpg",
+    country: "Greece",
   },
 ];
 
 const Hero = () => {
   const [countries, setCountries] = useState([]);
-  const [featuredPlaces, setFeaturedPlaces] = useState(
-    featuredPlaceConfig.map((place) => ({ ...place, to: "/countries/Turkey" }))
-  );
+  const [destinations, setDestinations] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [loadingCountries, setLoadingCountries] = useState(true);
-  const [countryError, setCountryError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [searchError, setSearchError] = useState("");
   const searchRef = useRef(null);
+  const inputRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchCountries = async () => {
-      try {
-        const response = await axios.get(`${API_URL}/api/countries`);
-        setCountries(response.data.countries || []);
-      } catch (error) {
-        setCountryError("Countries are temporarily unavailable.");
-      } finally {
-        setLoadingCountries(false);
+    const fetchSearchData = async () => {
+      const [countryResult, destinationResult] = await Promise.allSettled([
+        axios.get(`${API_URL}/api/countries`),
+        axios.get(`${API_URL}/api/destinations?limit=100`),
+      ]);
+
+      if (countryResult.status === "fulfilled") {
+        setCountries(countryResult.value.data.countries || []);
       }
+
+      if (destinationResult.status === "fulfilled") {
+        setDestinations(destinationResult.value.data.destinations || []);
+      }
+
+      if (
+        countryResult.status === "rejected" &&
+        destinationResult.status === "rejected"
+      ) {
+        setSearchError("Search is temporarily unavailable.");
+      }
+
+      setLoading(false);
     };
 
-    fetchCountries();
-  }, []);
-
-  useEffect(() => {
-    const fetchFeaturedPlaces = async () => {
-      try {
-        const response = await axios.get(
-          `${API_URL}/api/destinations?country=Turkey&limit=100`
-        );
-
-        const destinations = response.data.destinations || [];
-        const matchedPlaces = featuredPlaceConfig
-          .map((place) => {
-            const destination = destinations.find(
-              (item) =>
-                item.name?.trim().toLowerCase() ===
-                place.name.trim().toLowerCase()
-            );
-
-            return destination
-              ? { ...place, to: `/destinations/${destination._id}` }
-              : null;
-          })
-          .filter(Boolean);
-
-        setFeaturedPlaces(
-          featuredPlaceConfig.map((place) =>
-            matchedPlaces.find((item) => item.name === place.name) || {
-              ...place,
-              to: "/countries/Turkey",
-            }
-          )
-        );
-      } catch (error) {
-        setFeaturedPlaces(
-          featuredPlaceConfig.map((place) => ({
-            ...place,
-            to: "/countries/Turkey",
-          }))
-        );
-      }
-    };
-
-    fetchFeaturedPlaces();
+    fetchSearchData();
   }, []);
 
   useEffect(() => {
@@ -112,21 +81,51 @@ const Hero = () => {
     };
   }, []);
 
-  const filteredCountries = countries
-    .filter((country) =>
-      (country.name || "").toLowerCase().includes(searchTerm.trim().toLowerCase())
-    )
-    .slice(0, 5);
+  const query = searchTerm.trim().toLowerCase();
 
-  const openCountry = (country) => {
-    setSearchTerm(country.name);
+  const results = [
+    ...countries.map((item) => ({
+      id: item._id,
+      name: item.name,
+      type: "Country",
+      to: `/countries/${encodeURIComponent(item.name)}`,
+    })),
+    ...destinations.map((item) => ({
+      id: item._id,
+      name: item.name,
+      type: "City",
+      to: `/destinations/${item._id}`,
+    })),
+  ]
+    .filter((item) => (item.name || "").toLowerCase().includes(query))
+    .slice(0, 6);
+
+  const featuredPlaces = featuredPlaceConfig.map((place) => {
+    const match = destinations.find(
+      (item) => item.name?.trim().toLowerCase() === place.name.toLowerCase()
+    );
+
+    return {
+      ...place,
+      to: match ? `/destinations/${match._id}` : `/countries/${place.country}`,
+    };
+  });
+
+  const openResult = (result) => {
+    setSearchTerm(result.name);
     setShowSuggestions(false);
-    navigate(`/countries/${encodeURIComponent(country.name)}`);
+    navigate(result.to);
   };
 
   const handleSearch = (event) => {
     event.preventDefault();
-    if (filteredCountries.length > 0) openCountry(filteredCountries[0]);
+
+    if (!query) {
+      inputRef.current?.focus();
+      return;
+    }
+
+    if (results.length > 0) openResult(results[0]);
   };
 
   return (
@@ -150,11 +149,12 @@ const Hero = () => {
             <input
               type="text"
               value={searchTerm}
-              placeholder="Search for a country..."
-              aria-label="Search for a country"
+              ref={inputRef}
+              placeholder="Search a country or city..."
+              aria-label="Search a country or city"
               aria-autocomplete="list"
               aria-expanded={showSuggestions && Boolean(searchTerm.trim())}
-              aria-controls="country-search-results"
+              aria-controls="hero-search-results"
               autoComplete="off"
               onChange={(event) => {
                 setSearchTerm(event.target.value);
@@ -168,7 +168,6 @@ const Hero = () => {
             <button
               type="submit"
               aria-label="Search"
-              disabled={!searchTerm.trim() || filteredCountries.length === 0}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -196,30 +195,31 @@ const Hero = () => {
             {showSuggestions && searchTerm.trim() && (
               <div
                 className="hero-search-results"
-                id="country-search-results"
+                id="hero-search-results"
                 role="listbox"
-                aria-label="Matching countries"
+                aria-label="Matching places"
               >
-                {loadingCountries ? (
+                {loading ? (
                   <p className="hero-search-message" role="status">
-                    Loading countries...
+                    Loading places...
                   </p>
-                ) : countryError ? (
+                ) : searchError ? (
                   <p className="hero-search-message" role="status">
-                    {countryError}
+                    {searchError}
                   </p>
-                ) : filteredCountries.length > 0 ? (
-                  filteredCountries.map((country) => (
+                ) : results.length > 0 ? (
+                  results.map((result) => (
                     <button
                       type="button"
                       className="hero-search-result"
-                      key={country._id}
+                      key={result.id}
                       role="option"
                       aria-selected="false"
-                      onClick={() => openCountry(country)}
+                      onClick={() => openResult(result)}
                     >
                       <span aria-hidden="true">⌖</span>
-                      <span>{country.name}</span>
+                      <span>{result.name}</span>
+                      <small>{result.type}</small>
                       <span className="result-arrow" aria-hidden="true">
                         →
                       </span>
@@ -227,12 +227,15 @@ const Hero = () => {
                   ))
                 ) : (
                   <p className="hero-search-message" role="status">
-                    No countries found. Try another name.
+                    No places found. Try another name.
                   </p>
                 )}
               </div>
             )}
           </form>
+          <Link className="hero-ai-link" to="/plan-trip">
+            ✨ Or let AI build your itinerary →
+          </Link>
         </div>
 
         <div className="hero-featured-places">
@@ -242,7 +245,7 @@ const Hero = () => {
               <span className="hero-place-shade" />
               <span className="hero-place-info">
                 <strong>
-                  <span aria-hidden="true">{place.icon}</span> {place.name}
+                  <span aria-hidden="true">⌖</span> {place.name}
                 </strong>
                 <small>{place.subtitle}</small>
               </span>

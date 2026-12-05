@@ -149,3 +149,8 @@
     transition: none;
   }
 }
+
+.hero-search-result small {
+  color: #8a8294;
+  font-size: 0.72rem;
+}
