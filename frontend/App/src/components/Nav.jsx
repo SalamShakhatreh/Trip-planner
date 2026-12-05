@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const Nav = () => {
@@ -19,10 +19,10 @@ const Nav = () => {
         </Link>
 
         <div className="navbar-links">
-          <Link className="active" to="/">Home</Link>
-          <Link to="/explore-countries">Explore</Link>
-          <Link to="/plan-trip">Plan a Trip</Link>
-          <Link to="/my-trips">My Trips</Link>
+          <NavLink to="/" end>Home</NavLink>
+          <NavLink to="/explore-countries">Explore</NavLink>
+          <NavLink to="/plan-trip">Plan with AI ✨</NavLink>
+          <NavLink to="/my-trips">My Trips</NavLink>
         </div>
 
         <div className="nav-actions">
