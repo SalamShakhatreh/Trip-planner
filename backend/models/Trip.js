@@ -66,6 +66,24 @@ const tripSchema = new mongoose.Schema({
     itinerary: {
         type: mongoose.Schema.Types.Mixed,
         default: null
+    },
+    expenses: [{
+        title: { type: String, required: true, trim: true, maxlength: 100 },
+        amount: { type: Number, required: true, min: 0 },
+        category: {
+            type: String,
+            enum: ["stay", "transport", "food", "activities", "shopping", "other"],
+            default: "other"
+        }
+    }],
+    packing: [{
+        text: { type: String, required: true, trim: true, maxlength: 80 },
+        done: { type: Boolean, default: false }
+    }],
+    shareId: {
+        type: String,
+        unique: true,
+        sparse: true
     }
 });
 

@@ -208,7 +208,9 @@ const generateItinerary = async (req, res) => {
             duration,
             budget,
             interests,
-            currency
+            currency,
+            travelers,
+            budgetType
         } = req.body;
 
         if (
@@ -238,6 +240,10 @@ const generateItinerary = async (req, res) => {
         }
 
         const tripCurrency = currency || "USD";
+        const people = Number(travelers) || 1;
+        const budgetScope = budgetType === "group"
+            ? `for the whole group of ${people}`
+            : `per person (${people} travelling)`;
 
         const ai = new GoogleGenAI({
             apiKey: process.env.GEMINI_API_KEY
@@ -246,11 +252,11 @@ const generateItinerary = async (req, res) => {
         const prompt = `
 Create a practical travel itinerary for ${destination}.
 Trip duration: ${duration} days.
-Total budget: ${budget} ${tripCurrency}.
+Total budget: ${budget} ${tripCurrency} ${budgetScope}.
 Interests: ${interests}.
 
 Return exactly ${duration} days. Each day must have a morning, afternoon, and evening activity.
-All costs must be numbers in ${tripCurrency}. The total estimated cost must not exceed the budget.
+All costs must be numbers in ${tripCurrency}, calculated ${budgetScope}. The total estimated cost must not exceed the budget.
 In the disclaimer, state that activities and prices are suggestions, not guaranteed live prices.
 `;
 

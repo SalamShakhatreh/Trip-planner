@@ -14,6 +14,7 @@ const PlanTrip = () => {
   const [budget, setBudget] = useState(1000);
   const [budgetInput, setBudgetInput] = useState("1000");
   const [budgetType, setBudgetType] = useState("person");
+  const [currency, setCurrency] = useState("JOD");
 
   const handleExplore = () => {
     setExplore(true);
@@ -48,6 +49,7 @@ const PlanTrip = () => {
         travelers,
         budget,
         budgetType,
+        currency,
       },
     });
   };
@@ -224,15 +226,28 @@ const PlanTrip = () => {
 
             <div className="trip-panel trip-budget-panel">
               <div className="trip-panel-heading">
-                <span className="trip-panel-icon">$</span>
+                <span className="trip-panel-icon">¤</span>
                 <div>
                   <h3>Set your budget</h3>
                   <p>Choose how much you'd like to spend.</p>
                 </div>
               </div>
 
+              <div className="trip-budget-types">
+                {["JOD", "USD", "EUR"].map((code) => (
+                  <button
+                    type="button"
+                    key={code}
+                    className={currency === code ? "selected" : ""}
+                    onClick={() => setCurrency(code)}
+                  >
+                    {code}
+                  </button>
+                ))}
+              </div>
+
               <div className="trip-budget-number">
-                <span>$</span>
+                <span>{currency}</span>
                 {budget.toLocaleString()}
               </div>
 
@@ -252,8 +267,8 @@ const PlanTrip = () => {
               />
 
               <div className="trip-budget-limits">
-                <span>$100</span>
-                <span>$10,000</span>
+                <span>{currency} 100</span>
+                <span>{currency} 10,000</span>
               </div>
 
               <div className="trip-budget-types">
@@ -336,12 +351,12 @@ const PlanTrip = () => {
                 </div>
 
                 <div className="trip-summary-item">
-                  <span>$</span>
+                  <span>¤</span>
                   <div>
                     <small>BUDGET</small>
 
                     <strong className="trip-summary-budget-value">
-                      $
+                      {currency}
                       <input
                         type="number"
                         className="trip-summary-budget-input"

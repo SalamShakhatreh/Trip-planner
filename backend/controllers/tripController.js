@@ -3,6 +3,7 @@ const Trip = require("../models/Trip");
 const Destination = require("../models/Destination");
 const Country = require("../models/Country");
 const mongoose = require("mongoose");
+const crypto = require("crypto");
 
 const createTrip = async (req, res) => {
     try {
@@ -187,7 +188,7 @@ const getTripById = async (req, res) => {
             _id: req.params.id,
             user: req.user.id
         })
-            .populate("destination")
+            .populate({ path: "destination", populate: { path: "country" } })
             .populate("country");
 
         if (!trip) {
@@ -261,7 +262,9 @@ const updateTrip = async (req, res) => {
             "currency",
             "numberOfPeople",
             "status",
-            "itinerary"
+            "itinerary",
+            "expenses",
+            "packing"
         ];
 
         const updates = {};
@@ -356,7 +359,78 @@ const deleteTrip = async (req, res) => {
 };
 
 
+const shareTrip = async (req, res) => {
+    try {
+        if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+            return res.status(400).json({ message: "Invalid trip ID" });
+        }
+
+        const trip = await Trip.findOne({ _id: req.params.id, user: req.user.id });
+
+        if (!trip) {
+            return res.status(404).json({ message: "Trip not found" });
+        }
+
+        if (!trip.shareId) {
+            trip.shareId = crypto.randomBytes(12).toString("hex");
+            await trip.save();
+        }
+
+        res.status(200).json({ shareId: trip.shareId });
+
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+
+const unshareTrip = async (req, res) => {
+    try {
+        if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+            return res.status(400).json({ message: "Invalid trip ID" });
+        }
+
+        const trip = await Trip.findOneAndUpdate(
+            { _id: req.params.id, user: req.user.id },
+            { $unset: { shareId: 1 } },
+            { new: true }
+        );
+
+        if (!trip) {
+            return res.status(404).json({ message: "Trip not found" });
+        }
+
+        res.status(200).json({ message: "Sharing stopped" });
+
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+
+const getSharedTrip = async (req, res) => {
+    try {
+        const trip = await Trip.findOne({ shareId: String(req.params.shareId) })
+            .select("title startDate duration currency itinerary destination country")
+            .populate({ path: "destination", select: "name country", populate: { path: "country", select: "name" } })
+            .populate("country", "name");
+
+        if (!trip) {
+            return res.status(404).json({ message: "This trip is not shared" });
+        }
+
+        res.status(200).json({ trip });
+
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+
 module.exports = {
+    shareTrip,
+    unshareTrip,
+    getSharedTrip,
     createTrip,
     getMyTrips,
     getTripById,

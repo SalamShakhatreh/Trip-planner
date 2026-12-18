@@ -27,6 +27,8 @@ import Chatbot from "./pages/Chatbot";
 import Profile from "./pages/Profile";
 import MyTrips from "./pages/MyTrips";
 import PlaceDetails from "./pages/PlaceDetails";
+import TripDetails from "./pages/TripDetails";
+import SharedTrip from "./pages/SharedTrip";
 
 import "./App.css";
 import "./Home.css";
@@ -123,6 +125,17 @@ const AppRoutes = () => {
           element={
             <ProtectedRoute>
               <Profile />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route path="/shared/:shareId" element={<SharedTrip />} />
+
+        <Route
+          path="/trips/:id"
+          element={
+            <ProtectedRoute>
+              <TripDetails />
             </ProtectedRoute>
           }
         />
