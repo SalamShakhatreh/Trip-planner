@@ -1,11 +1,11 @@
-
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "./Profile.css";
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL =
+  import.meta.env.VITE_API_URL || "https://trip-planner-vyu6.onrender.com";
 
 const PROFILE_API = `${API_URL}/api/profile`;
 const TRIPS_API = `${API_URL}/api/trips`;
@@ -13,9 +13,34 @@ const PHOTOS_API = `${API_URL}/api/travel-photos`;
 const REVIEWS_API = `${API_URL}/api/reviews`;
 const SAVED_PLACES_API = `${PROFILE_API}/me/saved-places`;
 
+const emptyUpload = {
+  files: [],
+  trip: "",
+  title: "",
+  description: "",
+  country: "",
+  city: "",
+};
+
+const tripCountry = (trip) =>
+  trip?.country?.name || trip?.destination?.country?.name || "";
+
+const tripCity = (trip) => trip?.destination?.name || "";
+
+const formatDate = (date) => {
+  if (!date) return "";
+
+  return new Date(date).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+};
+
 const Profile = () => {
   const { token } = useAuth();
-  const fileInputRef = useRef(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const avatarInputRef = useRef(null);
   const photoInputRef = useRef(null);
 
   const [profile, setProfile] = useState({
@@ -24,1132 +49,686 @@ const Profile = () => {
     location: "",
     profileImage: "",
   });
-
   const [trips, setTrips] = useState([]);
   const [photos, setPhotos] = useState([]);
   const [savedPlaces, setSavedPlaces] = useState([]);
   const [reviews, setReviews] = useState([]);
 
-  const [stats, setStats] = useState({
-    trips: 0,
-    photos: 0,
-    savedPlaces: 0,
-    reviews: 0,
-  });
-
-  const [photoForm, setPhotoForm] = useState({
-    title: "",
-    description: "",
-    country: "",
-    city: "",
-    image: null,
-  });
-
-  const [editingPhotoId, setEditingPhotoId] = useState(null);
-  const [editingPhoto, setEditingPhoto] = useState({
-    title: "",
-    description: "",
-    country: "",
-    city: "",
-  });
-
-  const [editingReviewId, setEditingReviewId] = useState(null);
-  const [editingReview, setEditingReview] = useState({
-    rating: 5,
-    comment: "",
-  });
-
-  const [showPhotoForm, setShowPhotoForm] = useState(false);
-  const [activeSection, setActiveSection] = useState("trips");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState("");
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
+  const requested = searchParams.get("section");
+  const activeTab =
+    requested === "saved" || requested === "reviews" ? requested : "memories";
+
+  const [album, setAlbum] = useState(null);
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [upload, setUpload] = useState(emptyUpload);
+  const [viewerIndex, setViewerIndex] = useState(null);
+  const [editingPhoto, setEditingPhoto] = useState(null);
+
+  const [editingReviewId, setEditingReviewId] = useState(null);
+  const [editingReview, setEditingReview] = useState({ rating: 5, comment: "" });
+
+  const headers = useMemo(
+    () => ({ Authorization: `Bearer ${token}` }),
+    [token],
+  );
+
   useEffect(() => {
-    const fetchProfileData = async () => {
+    if (!token) return;
+
+    const load = async () => {
       try {
-        const headers = {
-          Authorization: `Bearer ${token}`,
-        };
+        const [me, tripsRes, photosRes, savedRes, reviewsRes] = await Promise.all([
+          axios.get(`${PROFILE_API}/me`, { headers }),
+          axios.get(TRIPS_API, { headers, params: { limit: 100 } }),
+          axios.get(PHOTOS_API, { headers }),
+          axios.get(SAVED_PLACES_API, { headers }),
+          axios.get(`${REVIEWS_API}/my`, { headers }),
+        ]);
 
-        const profileResponse = await axios.get(`${PROFILE_API}/me`, {
-          headers,
-        });
-
-        const user = profileResponse.data.user;
-
+        const user = me.data.user;
         setProfile({
           name: user.name || "",
           bio: user.bio || "",
           location: user.location || "",
           profileImage: user.profileImage || "",
         });
-
-        const tripsResponse = await axios.get(TRIPS_API, {
-          headers,
-          params: { limit: 100 },
-        });
-
-        const userTrips = tripsResponse.data.trips || [];
-        setTrips(userTrips);
-
-        const photosResponse = await axios.get(PHOTOS_API, {
-          headers,
-        });
-
-        const userPhotos = photosResponse.data.travelPhotos || [];
-        setPhotos(userPhotos);
-
-        const savedPlacesResponse = await axios.get(SAVED_PLACES_API, {
-          headers,
-        });
-
-        const userSavedPlaces =
-          savedPlacesResponse.data.savedPlaces || [];
-
-        setSavedPlaces(userSavedPlaces);
-
-        const reviewsResponse = await axios.get(
-          `${REVIEWS_API}/my`,
-          { headers }
-        );
-
-        const userReviews = reviewsResponse.data.reviews || [];
-        setReviews(userReviews);
-
-        setStats({
-          trips: tripsResponse.data.totalTrips ?? userTrips.length,
-          photos: userPhotos.length,
-          savedPlaces: userSavedPlaces.length,
-          reviews:
-            reviewsResponse.data.totalReviews ?? userReviews.length,
-        });
+        setTrips(tripsRes.data.trips || []);
+        setPhotos(photosRes.data.travelPhotos || []);
+        setSavedPlaces(savedRes.data.savedPlaces || []);
+        setReviews(reviewsRes.data.reviews || []);
       } catch (err) {
-        setError(
-          err.response?.data?.message || "Failed to load profile"
-        );
+        setError(err.response?.data?.message || "Failed to load profile");
       } finally {
         setLoading(false);
       }
     };
 
-    if (token) {
-      fetchProfileData();
+    load();
+  }, [token, headers]);
+
+  const tripIds = useMemo(() => new Set(trips.map((trip) => trip._id)), [trips]);
+
+  const albums = useMemo(
+    () =>
+      trips.map((trip) => {
+        const own = photos.filter((photo) => photo.trip === trip._id);
+        return {
+          id: trip._id,
+          trip,
+          title: trip.title,
+          count: own.length,
+          cover: own[0]?.image || "",
+        };
+      }),
+    [trips, photos],
+  );
+
+  const looseCount = useMemo(
+    () => photos.filter((photo) => !photo.trip || !tripIds.has(photo.trip)).length,
+    [photos, tripIds],
+  );
+
+  const visiblePhotos = useMemo(() => {
+    if (!album) return photos;
+    if (album === "none") {
+      return photos.filter((photo) => !photo.trip || !tripIds.has(photo.trip));
     }
-  }, [token]);
+    return photos.filter((photo) => photo.trip === album);
+  }, [photos, album, tripIds]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  const currentAlbum = albums.find((item) => item.id === album);
+  const viewerPhoto = viewerIndex === null ? null : visiblePhotos[viewerIndex];
+  const photoTrip = (photo) => trips.find((trip) => trip._id === photo.trip);
 
-    setProfile((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        setUploadOpen(false);
+        setEditingPhoto(null);
+        setViewerIndex(null);
+      }
+      if (viewerIndex !== null && !editingPhoto) {
+        if (event.key === "ArrowRight") {
+          setViewerIndex((index) => Math.min(visiblePhotos.length - 1, index + 1));
+        }
+        if (event.key === "ArrowLeft") {
+          setViewerIndex((index) => Math.max(0, index - 1));
+        }
+      }
+    };
+
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [viewerIndex, editingPhoto, visiblePhotos.length]);
+
+  const setTab = (tab) => {
+    setSearchParams(tab === "memories" ? {} : { section: tab }, { replace: true });
   };
 
-  const handleImageUpload = async (file) => {
+  const notify = (text, isError = false) => {
+    setMessage(isError ? "" : text);
+    setError(isError ? text : "");
+  };
+
+  const handleProfileChange = (event) => {
+    const { name, value } = event.target;
+    setProfile((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleAvatarUpload = async (file) => {
     if (!file) return;
 
-    setMessage("");
-    setError("");
     setUploading(true);
-
     try {
       const formData = new FormData();
       formData.append("profileImage", file);
-
-      const response = await axios.post(
-        `${PROFILE_API}/me/image`,
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
+      const response = await axios.post(`${PROFILE_API}/me/image`, formData, { headers });
       setProfile((prev) => ({
         ...prev,
         profileImage: response.data.user.profileImage || "",
       }));
-
-      setMessage("Profile image updated successfully!");
+      notify("Profile photo updated");
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Failed to upload image"
-      );
+      notify(err.response?.data?.message || "Failed to upload image", true);
     } finally {
       setUploading(false);
-
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
+      if (avatarInputRef.current) avatarInputRef.current.value = "";
     }
   };
 
-  const handleSave = async (e) => {
-    e.preventDefault();
-
-    setMessage("");
-    setError("");
+  const handleSaveProfile = async (event) => {
+    event.preventDefault();
     setSaving(true);
-
     try {
       const response = await axios.put(
         `${PROFILE_API}/me`,
-        {
-          name: profile.name,
-          bio: profile.bio,
-          location: profile.location,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+        { name: profile.name, bio: profile.bio, location: profile.location },
+        { headers },
       );
-
-      setProfile((prev) => ({
-        ...prev,
-        ...response.data.user,
-      }));
-
+      setProfile((prev) => ({ ...prev, ...response.data.user }));
       setEditing(false);
-      setMessage("Profile updated successfully!");
+      notify("Profile updated");
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Failed to update profile"
-      );
+      notify(err.response?.data?.message || "Failed to update profile", true);
     } finally {
       setSaving(false);
     }
   };
 
-  const handlePhotoFormChange = (e) => {
-    const { name, value } = e.target;
+  const openUpload = (tripId = "") => {
+    const trip = trips.find((item) => item._id === tripId);
+    setUpload({
+      ...emptyUpload,
+      trip: tripId,
+      country: tripCountry(trip),
+      city: tripCity(trip),
+    });
+    setUploadOpen(true);
+  };
 
-    setPhotoForm((prev) => ({
+  const handleUploadTripChange = (event) => {
+    const tripId = event.target.value;
+    const trip = trips.find((item) => item._id === tripId);
+    setUpload((prev) => ({
       ...prev,
-      [name]: value,
+      trip: tripId,
+      country: trip ? tripCountry(trip) : prev.country,
+      city: trip ? tripCity(trip) : prev.city,
     }));
   };
 
-  const handlePhotoUpload = async (e) => {
-    e.preventDefault();
+  const handleUploadChange = (event) => {
+    const { name, value } = event.target;
+    setUpload((prev) => ({ ...prev, [name]: value }));
+  };
 
-    if (!photoForm.image) {
-      setError("Please select a photo");
+  const handleUploadSubmit = async (event) => {
+    event.preventDefault();
+
+    if (upload.files.length === 0) {
+      notify("Please choose at least one photo", true);
       return;
     }
 
-    setMessage("");
-    setError("");
+    if (!upload.country.trim()) {
+      notify("Please add the country of this memory", true);
+      return;
+    }
+
+    const trip = trips.find((item) => item._id === upload.trip);
+    const title = upload.title.trim() || trip?.title || "Travel memory";
+    const added = [];
+
     setUploading(true);
+    setError("");
 
     try {
-      const formData = new FormData();
+      for (let index = 0; index < upload.files.length; index += 1) {
+        setUploadProgress(`Uploading ${index + 1} of ${upload.files.length}`);
+        const formData = new FormData();
+        formData.append("image", upload.files[index]);
+        formData.append("title", title);
+        formData.append("description", upload.description);
+        formData.append("country", upload.country);
+        formData.append("city", upload.city);
+        if (upload.trip) formData.append("trip", upload.trip);
 
-      formData.append("image", photoForm.image);
-      formData.append("title", photoForm.title);
-      formData.append("description", photoForm.description);
-      formData.append("country", photoForm.country);
-      formData.append("city", photoForm.city);
-
-      const response = await axios.post(PHOTOS_API, formData, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      const newPhoto = response.data.travelPhoto;
-
-      setPhotos((prev) => [newPhoto, ...prev]);
-
-      setStats((prev) => ({
-        ...prev,
-        photos: prev.photos + 1,
-      }));
-
-      setPhotoForm({
-        title: "",
-        description: "",
-        country: "",
-        city: "",
-        image: null,
-      });
-
-      if (photoInputRef.current) {
-        photoInputRef.current.value = "";
+        const response = await axios.post(PHOTOS_API, formData, { headers });
+        added.unshift(response.data.travelPhoto);
+        setPhotos((prev) => [response.data.travelPhoto, ...prev]);
       }
 
-      setShowPhotoForm(false);
-      setMessage("Travel photo uploaded successfully!");
+      setUploadOpen(false);
+      setUpload(emptyUpload);
+      setAlbum(upload.trip || null);
+      notify(`${added.length} ${added.length === 1 ? "memory" : "memories"} added`);
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Failed to upload travel photo"
+      notify(
+        `${err.response?.data?.message || "Upload failed"}${
+          added.length ? ` (${added.length} uploaded before the error)` : ""
+        }`,
+        true,
       );
     } finally {
       setUploading(false);
+      setUploadProgress("");
+      if (photoInputRef.current) photoInputRef.current.value = "";
     }
   };
 
   const startEditingPhoto = (photo) => {
-    setEditingPhotoId(photo._id);
-
     setEditingPhoto({
+      id: photo._id,
       title: photo.title || "",
       description: photo.description || "",
       country: photo.country || "",
       city: photo.city || "",
+      trip: photo.trip || "",
     });
-
-    setMessage("");
-    setError("");
   };
 
-  const handleEditingPhotoChange = (e) => {
-    const { name, value } = e.target;
-
-    setEditingPhoto((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+  const handleEditingPhotoChange = (event) => {
+    const { name, value } = event.target;
+    setEditingPhoto((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleUpdatePhoto = async (e, photoId) => {
-    e.preventDefault();
-
-    setMessage("");
-    setError("");
+  const handleUpdatePhoto = async (event) => {
+    event.preventDefault();
     setSaving(true);
-
     try {
-      const response = await axios.put(
-        `${PHOTOS_API}/${photoId}`,
-        editingPhoto,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
+      const { id, ...body } = editingPhoto;
+      const response = await axios.put(`${PHOTOS_API}/${id}`, body, { headers });
       setPhotos((prev) =>
-        prev.map((photo) =>
-          photo._id === photoId ? response.data.travelPhoto : photo
-        )
+        prev.map((photo) => (photo._id === id ? response.data.travelPhoto : photo)),
       );
-
-      setEditingPhotoId(null);
-      setMessage("Travel photo updated successfully!");
+      setEditingPhoto(null);
+      notify("Memory updated");
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Failed to update travel photo"
-      );
+      notify(err.response?.data?.message || "Failed to update memory", true);
     } finally {
       setSaving(false);
     }
   };
 
   const handleDeletePhoto = async (photoId) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this photo?"
-    );
-
-    if (!confirmed) return;
-
-    setMessage("");
-    setError("");
+    if (!window.confirm("Delete this memory?")) return;
 
     try {
-      await axios.delete(`${PHOTOS_API}/${photoId}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      setPhotos((prev) =>
-        prev.filter((photo) => photo._id !== photoId)
-      );
-
-      setStats((prev) => ({
-        ...prev,
-        photos: Math.max(0, prev.photos - 1),
-      }));
-
-      setMessage("Travel photo deleted successfully!");
+      await axios.delete(`${PHOTOS_API}/${photoId}`, { headers });
+      setPhotos((prev) => prev.filter((photo) => photo._id !== photoId));
+      setViewerIndex(null);
+      notify("Memory deleted");
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Failed to delete travel photo"
-      );
+      notify(err.response?.data?.message || "Failed to delete memory", true);
     }
   };
 
   const handleRemoveSavedPlace = async (placeId) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to remove this place from your saved places?"
-    );
-
-    if (!confirmed) return;
-
-    setMessage("");
-    setError("");
+    if (!window.confirm("Remove this place from your saved places?")) return;
 
     try {
-      await axios.delete(`${SAVED_PLACES_API}/${placeId}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      setSavedPlaces((prev) =>
-        prev.filter((place) => place._id !== placeId)
-      );
-
-      setStats((prev) => ({
-        ...prev,
-        savedPlaces: Math.max(0, (prev.savedPlaces || 0) - 1),
-      }));
-
-      setMessage("Place removed from saved places!");
+      await axios.delete(`${SAVED_PLACES_API}/${placeId}`, { headers });
+      setSavedPlaces((prev) => prev.filter((place) => place._id !== placeId));
+      notify("Place removed");
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Failed to remove saved place"
-      );
+      notify(err.response?.data?.message || "Failed to remove saved place", true);
     }
   };
 
   const startEditingReview = (review) => {
     setEditingReviewId(review._id);
-
-    setEditingReview({
-      rating: review.rating,
-      comment: review.comment || "",
-    });
-
-    setMessage("");
-    setError("");
+    setEditingReview({ rating: review.rating, comment: review.comment || "" });
   };
 
-  const handleEditingReviewChange = (e) => {
-    const { name, value } = e.target;
-
+  const handleEditingReviewChange = (event) => {
+    const { name, value } = event.target;
     setEditingReview((prev) => ({
       ...prev,
       [name]: name === "rating" ? Number(value) : value,
     }));
   };
 
-  const handleUpdateReview = async (e, reviewId) => {
-    e.preventDefault();
-
-    setMessage("");
-    setError("");
+  const handleUpdateReview = async (event, reviewId) => {
+    event.preventDefault();
     setSaving(true);
-
     try {
-      const response = await axios.put(
-        `${REVIEWS_API}/${reviewId}`,
-        editingReview,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
+      const response = await axios.put(`${REVIEWS_API}/${reviewId}`, editingReview, {
+        headers,
+      });
       setReviews((prev) =>
         prev.map((review) =>
-          review._id === reviewId
-            ? { ...review, ...response.data.review }
-            : review
-        )
+          review._id === reviewId ? { ...review, ...response.data.review } : review,
+        ),
       );
-
       setEditingReviewId(null);
-      setMessage("Review updated successfully!");
+      notify("Review updated");
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Failed to update review"
-      );
+      notify(err.response?.data?.message || "Failed to update review", true);
     } finally {
       setSaving(false);
     }
   };
 
   const handleDeleteReview = async (reviewId) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this review?"
-    );
-
-    if (!confirmed) return;
-
-    setMessage("");
-    setError("");
+    if (!window.confirm("Delete this review?")) return;
 
     try {
-      await axios.delete(`${REVIEWS_API}/${reviewId}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      setReviews((prev) =>
-        prev.filter((review) => review._id !== reviewId)
-      );
-
-      setStats((prev) => ({
-        ...prev,
-        reviews: Math.max(0, prev.reviews - 1),
-      }));
-
-      setMessage("Review deleted successfully!");
+      await axios.delete(`${REVIEWS_API}/${reviewId}`, { headers });
+      setReviews((prev) => prev.filter((review) => review._id !== reviewId));
+      notify("Review deleted");
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Failed to delete review"
-      );
+      notify(err.response?.data?.message || "Failed to delete review", true);
     }
   };
 
   if (loading) {
-    return <p className="text-center py-5">Loading profile...</p>;
+    return <p className="pf-loading">Loading profile...</p>;
   }
 
-  const profileStats = [
-    { label: "Trips", value: stats.trips },
-    { label: "Photos", value: stats.photos },
-    { label: "Saved Places", value: stats.savedPlaces },
-    { label: "Reviews", value: stats.reviews },
+  const stats = [
+    { label: "Memories", value: photos.length, onClick: () => setTab("memories") },
+    { label: "Trips", value: trips.length, to: "/my-trips" },
+    { label: "Saved", value: savedPlaces.length, onClick: () => setTab("saved") },
+    { label: "Reviews", value: reviews.length, onClick: () => setTab("reviews") },
   ];
 
-  const formatDate = (date) => {
-    if (!date) return "Date not available";
-
-    return new Date(date).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-  };
-
   return (
-    <section className="container profile-page">
-      <div className="profile-back-wrapper">
-        <Link to="/" className="back-home" aria-label="Back to home">
-          ←
-        </Link>
-      </div>
+    <main className="pf-page">
+      <div className="pf-container">
+        <nav className="pf-topbar">
+          <Link to="/" className="pf-icon-button" aria-label="Back to home">
+            ←
+          </Link>
+          <button type="button" className="pf-primary" onClick={() => openUpload(album && album !== "none" ? album : "")}>
+            + Add memory
+          </button>
+        </nav>
 
-      {message && <div className="alert alert-success">{message}</div>}
-      {error && <div className="alert alert-danger">{error}</div>}
+        {message && <div className="pf-alert success" role="status">{message}</div>}
+        {error && <div className="pf-alert danger" role="alert">{error}</div>}
 
-      <div className="profile-header">
-        <div className="profile-header-top">
-          <div className="profile-image-wrapper">
-            <img
-              src={
-                profile.profileImage ||
-                "https://placehold.co/150x150?text=Profile"
-              }
-              alt="Profile"
-              className="profile-image"
-            />
-
+        <header className="pf-header">
+          <div className="pf-avatar-wrap">
+            <div className="pf-avatar-ring">
+              <img
+                className="pf-avatar"
+                src={profile.profileImage || "https://placehold.co/200x200?text=Profile"}
+                alt={profile.name || "Profile"}
+              />
+            </div>
             <button
               type="button"
-              className="profile-image-edit"
-              onClick={() => fileInputRef.current?.click()}
+              className="pf-avatar-edit"
+              onClick={() => avatarInputRef.current?.click()}
               disabled={uploading}
               aria-label="Change profile photo"
-              title="Change profile photo"
             >
-              {uploading ? (
-                <span className="profile-upload-spinner"></span>
-              ) : (
-                "📷"
-              )}
+              +
             </button>
-
             <input
-              ref={fileInputRef}
+              ref={avatarInputRef}
               type="file"
               accept="image/*"
               hidden
-              onChange={(e) => handleImageUpload(e.target.files?.[0])}
+              onChange={(event) => handleAvatarUpload(event.target.files?.[0])}
             />
           </div>
 
-          <div className="profile-header-info">
-            <h2>{profile.name || "Your Name"}</h2>
-
-            {profile.location && (
-              <p className="profile-location">
-                <span>📍</span> {profile.location}
-              </p>
-            )}
-
-            <p className="profile-bio">
-              {profile.bio || "Tell us a little about yourself..."}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            className="profile-edit-button"
-            onClick={() => {
-              setEditing((prev) => !prev);
-              setMessage("");
-              setError("");
-            }}
-          >
-            {editing ? "Cancel" : "✏️ Edit Profile"}
-          </button>
-        </div>
-
-        <div className="profile-stats">
-          {profileStats.map((stat) => {
-            const section =
-              stat.label === "Saved Places"
-                ? "savedPlaces"
-                : stat.label.toLowerCase();
-
-            return (
+          <div className="pf-info">
+            <div className="pf-name-row">
+              <h1>{profile.name || "Your name"}</h1>
               <button
                 type="button"
-                className={`profile-stat profile-stat-button ${
-                  activeSection === section ? "active" : ""
-                }`}
-                key={stat.label}
-                onClick={() => setActiveSection(section)}
+                className="pf-secondary"
+                onClick={() => setEditing((prev) => !prev)}
               >
-                <strong>{stat.value}</strong>
-                <span>{stat.label}</span>
+                {editing ? "Cancel" : "Edit profile"}
               </button>
-            );
-          })}
-        </div>
+            </div>
+
+            <ul className="pf-stats">
+              {stats.map((stat) => (
+                <li key={stat.label}>
+                  {stat.to ? (
+                    <Link to={stat.to}>
+                      <strong>{stat.value}</strong>
+                      <span>{stat.label}</span>
+                    </Link>
+                  ) : (
+                    <button type="button" onClick={stat.onClick}>
+                      <strong>{stat.value}</strong>
+                      <span>{stat.label}</span>
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+
+            <div className="pf-bio">
+              {profile.location && <p className="pf-location">📍 {profile.location}</p>}
+              <p>{profile.bio || "Add a short bio to tell people about your travels."}</p>
+            </div>
+          </div>
+        </header>
 
         {editing && (
-          <form className="profile-edit-form" onSubmit={handleSave}>
-            <div className="mb-3">
-              <label htmlFor="profile-name" className="form-label">
-                Full Name
-              </label>
-              <input
-                id="profile-name"
-                type="text"
-                name="name"
-                className="form-control"
-                value={profile.name}
-                onChange={handleChange}
-                required
-              />
-            </div>
+          <form className="pf-edit-form" onSubmit={handleSaveProfile}>
+            <label htmlFor="profile-name">Name</label>
+            <input
+              id="profile-name"
+              name="name"
+              value={profile.name}
+              onChange={handleProfileChange}
+              required
+            />
 
-            <div className="mb-3">
-              <label htmlFor="profile-bio" className="form-label">
-                Bio
-              </label>
-              <textarea
-                id="profile-bio"
-                name="bio"
-                className="form-control"
-                rows="3"
-                maxLength="160"
-                value={profile.bio}
-                onChange={handleChange}
-                placeholder="Tell us a little about yourself..."
-              />
-              <small className="text-muted">
-                {profile.bio.length}/160 characters
-              </small>
-            </div>
+            <label htmlFor="profile-bio">
+              Bio <small>{profile.bio.length}/160</small>
+            </label>
+            <textarea
+              id="profile-bio"
+              name="bio"
+              rows="3"
+              maxLength="160"
+              value={profile.bio}
+              onChange={handleProfileChange}
+            />
 
-            <div className="mb-3">
-              <label htmlFor="profile-location" className="form-label">
-                Location
-              </label>
-              <input
-                id="profile-location"
-                type="text"
-                name="location"
-                className="form-control"
-                value={profile.location}
-                onChange={handleChange}
-                placeholder="Your city or country"
-              />
-            </div>
+            <label htmlFor="profile-location">Location</label>
+            <input
+              id="profile-location"
+              name="location"
+              value={profile.location}
+              onChange={handleProfileChange}
+              placeholder="Your city or country"
+            />
 
-            <button
-              type="submit"
-              className="profile-save-button"
-              disabled={saving}
-            >
-              {saving ? "Saving..." : "Save Changes"}
+            <button type="submit" className="pf-primary" disabled={saving}>
+              {saving ? "Saving..." : "Save changes"}
             </button>
           </form>
         )}
-      </div>
 
-      {activeSection === "trips" && (
-        <div className="profile-trips-section">
-          <div className="profile-section-heading">
-            <div>
-              <h3>My Planned Trips</h3>
-              <p>Your travel plans and upcoming adventures</p>
-            </div>
-          </div>
+        <div className="pf-albums" aria-label="Trip albums">
+          <button
+            type="button"
+            className="pf-album"
+            onClick={() => openUpload(album && album !== "none" ? album : "")}
+          >
+            <span className="pf-album-circle add">+</span>
+            <small>New</small>
+          </button>
 
-          {trips.length === 0 ? (
-            <div className="profile-empty-state">
-              <span>✈️</span>
-              <h4>No trips yet</h4>
-              <p>Start planning your next adventure!</p>
-              <Link to="/" className="profile-plan-button">
-                Plan a Trip
-              </Link>
-            </div>
-          ) : (
-            <div className="profile-trips-grid">
-              {trips.map((trip) => {
-                const place = trip.destination || trip.country;
-                const image = place?.image;
-
-                return (
-                  <div className="profile-trip-card" key={trip._id}>
-                    <div className="profile-trip-image">
-                      <img
-                        src={
-                          image ||
-                          "https://placehold.co/600x400?text=Travel"
-                        }
-                        alt={place?.name || trip.title}
-                      />
-
-                      <span className={`profile-trip-status ${trip.status}`}>
-                        {trip.status}
-                      </span>
-                    </div>
-
-                    <div className="profile-trip-info">
-                      <h4>{trip.title}</h4>
-
-                      <p className="profile-trip-destination">
-                        📍 {place?.name || "Destination not available"}
-                      </p>
-
-                      <div className="profile-trip-details">
-                        <span>📅 {formatDate(trip.startDate)}</span>
-                        <span>⏱️ {trip.duration} days</span>
-                      </div>
-
-                      <div className="profile-trip-budget">
-                        {trip.budget} {trip.currency}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
-
-      {activeSection === "photos" && (
-        <div className="profile-photos-section">
-          <div className="profile-section-heading">
-            <div>
-              <h3>My Travel Photos</h3>
-              <p>Share your favorite travel moments</p>
-            </div>
-
+          {albums.map((item) => (
             <button
               type="button"
-              className="profile-add-photo-button"
+              key={item.id}
+              className={`pf-album ${album === item.id ? "active" : ""}`}
               onClick={() => {
-                setShowPhotoForm((prev) => !prev);
-                setMessage("");
-                setError("");
+                setTab("memories");
+                setAlbum(album === item.id ? null : item.id);
               }}
+              aria-pressed={album === item.id}
             >
-              {showPhotoForm ? "Cancel" : "+ Add Photo"}
+              <span className={`pf-album-circle ${item.cover ? "" : "empty"}`}>
+                {item.cover ? <img src={item.cover} alt="" /> : "◎"}
+              </span>
+              <small>{item.title}</small>
             </button>
-          </div>
+          ))}
 
-          {showPhotoForm && (
-            <form className="profile-photo-form" onSubmit={handlePhotoUpload}>
-              <h4>Upload a Travel Photo</h4>
-
-              <div className="mb-3">
-                <label htmlFor="travel-photo-image" className="form-label">
-                  Choose Photo
-                </label>
-                <input
-                  ref={photoInputRef}
-                  id="travel-photo-image"
-                  type="file"
-                  className="form-control"
-                  accept="image/*"
-                  onChange={(e) =>
-                    setPhotoForm((prev) => ({
-                      ...prev,
-                      image: e.target.files?.[0] || null,
-                    }))
-                  }
-                  required
+          {looseCount > 0 && (
+            <button
+              type="button"
+              className={`pf-album ${album === "none" ? "active" : ""}`}
+              onClick={() => {
+                setTab("memories");
+                setAlbum(album === "none" ? null : "none");
+              }}
+              aria-pressed={album === "none"}
+            >
+              <span className="pf-album-circle">
+                <img
+                  src={photos.find((p) => !p.trip || !tripIds.has(p.trip))?.image}
+                  alt=""
                 />
-                <small className="text-muted">
-                  Maximum file size: 5MB
-                </small>
-              </div>
+              </span>
+              <small>Other</small>
+            </button>
+          )}
+        </div>
 
-              <div className="mb-3">
-                <label htmlFor="travel-photo-title" className="form-label">
-                  Title
-                </label>
-                <input
-                  id="travel-photo-title"
-                  type="text"
-                  name="title"
-                  className="form-control"
-                  value={photoForm.title}
-                  onChange={handlePhotoFormChange}
-                  maxLength="100"
-                  placeholder="Give your photo a title"
-                  required
-                />
-              </div>
+        <div className="pf-tabs" role="tablist">
+          {[
+            ["memories", "▦", "Memories"],
+            ["saved", "♡", "Saved"],
+            ["reviews", "★", "Reviews"],
+          ].map(([key, icon, label]) => (
+            <button
+              type="button"
+              role="tab"
+              key={key}
+              aria-selected={activeTab === key}
+              className={activeTab === key ? "active" : ""}
+              onClick={() => setTab(key)}
+            >
+              <span aria-hidden="true">{icon}</span> {label}
+            </button>
+          ))}
+        </div>
 
-              <div className="mb-3">
-                <label
-                  htmlFor="travel-photo-description"
-                  className="form-label"
+        {activeTab === "memories" && (
+          <section>
+            {album && (
+              <div className="pf-album-bar">
+                <strong>{album === "none" ? "Other memories" : currentAlbum?.title}</strong>
+                <span>
+                  {visiblePhotos.length} {visiblePhotos.length === 1 ? "photo" : "photos"}
+                </span>
+                {currentAlbum && (
+                  <Link to={`/trips/${currentAlbum.id}`}>Open trip →</Link>
+                )}
+                <button type="button" onClick={() => setAlbum(null)}>
+                  Show all
+                </button>
+              </div>
+            )}
+
+            {visiblePhotos.length === 0 ? (
+              <div className="pf-empty">
+                <span aria-hidden="true">📸</span>
+                <h2>{photos.length === 0 ? "Share your first memory" : "No photos here yet"}</h2>
+                <p>Keep your favorite moments from every trip in one place.</p>
+                <button
+                  type="button"
+                  className="pf-primary"
+                  onClick={() => openUpload(album && album !== "none" ? album : "")}
                 >
-                  Description
-                </label>
-                <textarea
-                  id="travel-photo-description"
-                  name="description"
-                  className="form-control"
-                  rows="3"
-                  value={photoForm.description}
-                  onChange={handlePhotoFormChange}
-                  maxLength="500"
-                  placeholder="Tell us about this moment..."
-                />
+                  + Add memory
+                </button>
               </div>
-
-              <div className="row">
-                <div className="col-md-6 mb-3">
-                  <label htmlFor="travel-photo-country" className="form-label">
-                    Country
-                  </label>
-                  <input
-                    id="travel-photo-country"
-                    type="text"
-                    name="country"
-                    className="form-control"
-                    value={photoForm.country}
-                    onChange={handlePhotoFormChange}
-                    placeholder="Country"
-                  />
-                </div>
-
-                <div className="col-md-6 mb-3">
-                  <label htmlFor="travel-photo-city" className="form-label">
-                    City
-                  </label>
-                  <input
-                    id="travel-photo-city"
-                    type="text"
-                    name="city"
-                    className="form-control"
-                    value={photoForm.city}
-                    onChange={handlePhotoFormChange}
-                    placeholder="City"
-                  />
-                </div>
+            ) : (
+              <div className="pf-grid">
+                {visiblePhotos.map((photo, index) => (
+                  <button
+                    type="button"
+                    className="pf-tile"
+                    key={photo._id}
+                    onClick={() => setViewerIndex(index)}
+                    aria-label={`Open ${photo.title}`}
+                  >
+                    <img src={photo.image} alt={photo.title} loading="lazy" />
+                    <span className="pf-tile-hover">
+                      <strong>{photo.title}</strong>
+                      <small>{[photo.city, photo.country].filter(Boolean).join(", ")}</small>
+                    </span>
+                  </button>
+                ))}
               </div>
+            )}
+          </section>
+        )}
 
-              <button
-                type="submit"
-                className="profile-save-button"
-                disabled={uploading}
-              >
-                {uploading ? "Uploading..." : "Upload Photo"}
-              </button>
-            </form>
-          )}
-
-          {photos.length === 0 ? (
-            <div className="profile-empty-state">
-              <span>📸</span>
-              <h4>No travel photos yet</h4>
-              <p>Upload your first travel memory!</p>
-            </div>
-          ) : (
-            <div className="profile-photos-grid">
-              {photos.map((photo) => (
-                <div className="profile-photo-card" key={photo._id}>
-                  <div className="profile-photo-image">
-                    <img src={photo.image} alt={photo.title} />
-                  </div>
-
-                  {editingPhotoId === photo._id ? (
-                    <form
-                      className="profile-photo-edit-form"
-                      onSubmit={(e) => handleUpdatePhoto(e, photo._id)}
-                    >
-                      <div className="mb-2">
-                        <label className="form-label">Title</label>
-                        <input
-                          type="text"
-                          name="title"
-                          className="form-control"
-                          value={editingPhoto.title}
-                          onChange={handleEditingPhotoChange}
-                          maxLength="100"
-                          required
-                        />
-                      </div>
-
-                      <div className="mb-2">
-                        <label className="form-label">Description</label>
-                        <textarea
-                          name="description"
-                          className="form-control"
-                          rows="2"
-                          value={editingPhoto.description}
-                          onChange={handleEditingPhotoChange}
-                          maxLength="500"
-                        />
-                      </div>
-
-                      <div className="mb-2">
-                        <label className="form-label">Country</label>
-                        <input
-                          type="text"
-                          name="country"
-                          className="form-control"
-                          value={editingPhoto.country}
-                          onChange={handleEditingPhotoChange}
-                        />
-                      </div>
-
-                      <div className="mb-2">
-                        <label className="form-label">City</label>
-                        <input
-                          type="text"
-                          name="city"
-                          className="form-control"
-                          value={editingPhoto.city}
-                          onChange={handleEditingPhotoChange}
-                        />
-                      </div>
-
-                      <div className="profile-photo-actions">
-                        <button
-                          type="submit"
-                          className="profile-save-button"
-                          disabled={saving}
-                        >
-                          {saving ? "Saving..." : "Save"}
-                        </button>
-
-                        <button
-                          type="button"
-                          className="profile-cancel-button"
-                          onClick={() => setEditingPhotoId(null)}
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    </form>
-                  ) : (
-                    <div className="profile-photo-info">
-                      <h4>{photo.title}</h4>
-
-                      {(photo.city || photo.country) && (
-                        <p className="profile-photo-location">
-                          📍 {[photo.city, photo.country]
-                            .filter(Boolean)
-                            .join(", ")}
-                        </p>
-                      )}
-
-                      {photo.description && (
-                        <p className="profile-photo-description">
-                          {photo.description}
-                        </p>
-                      )}
-
-                      <div className="profile-photo-actions">
-                        <button
-                          type="button"
-                          className="profile-photo-edit-button"
-                          onClick={() => startEditingPhoto(photo)}
-                        >
-                          Edit
-                        </button>
-
-                        <button
-                          type="button"
-                          className="profile-photo-delete-button"
-                          onClick={() => handleDeletePhoto(photo._id)}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {activeSection === "savedPlaces" && (
-        <div className="profile-saved-section">
-          <div className="profile-section-heading">
-            <div>
-              <h3>Saved Places</h3>
-              <p>Places you want to visit and explore</p>
-            </div>
-          </div>
-
-          {savedPlaces.length === 0 ? (
-            <div className="profile-empty-state">
-              <span>♡</span>
-              <h4>No saved places yet</h4>
-              <p>Save places you love while exploring destinations.</p>
-              <Link to="/explore-countries" className="profile-plan-button">
-                Explore Countries
-              </Link>
-            </div>
-          ) : (
-            <div className="profile-saved-grid">
-              {savedPlaces.map((place) => (
-                <article className="profile-saved-card" key={place._id}>
-                  <div className="profile-saved-image">
+        {activeTab === "saved" && (
+          <section>
+            {savedPlaces.length === 0 ? (
+              <div className="pf-empty">
+                <span aria-hidden="true">♡</span>
+                <h2>No saved places yet</h2>
+                <p>Save places you love while exploring destinations.</p>
+                <Link to="/explore-countries" className="pf-primary">
+                  Explore countries
+                </Link>
+              </div>
+            ) : (
+              <div className="pf-cards">
+                {savedPlaces.map((place) => (
+                  <article className="pf-card" key={place._id}>
                     <img
-                      src={
-                        place.image ||
-                        "https://placehold.co/600x400?text=Travel+Place"
-                      }
+                      src={place.image || "https://placehold.co/600x400?text=Place"}
                       alt={place.name || "Saved place"}
+                      loading="lazy"
                     />
-                  </div>
-
-                  <div className="profile-saved-info">
-                    <h4>{place.name || "Untitled place"}</h4>
-
-                    {place.destination && (
-                      <p className="profile-saved-destination">
-                        <span>📍</span>{" "}
-                        {place.destination.name || "Destination"}
-                        {place.destination.country
-                          ? `, ${
-                              typeof place.destination.country === "object"
-                                ? place.destination.country.name || ""
-                                : place.destination.country
-                            }`
-                          : ""}
-                      </p>
-                    )}
-
-                    {place.description && (
-                      <p className="profile-saved-description">
-                        {place.description}
-                      </p>
-                    )}
-
-                    <div className="profile-saved-actions">
-                      {place.destination?._id && (
-                        <Link
-                          to={`/destinations/${place.destination._id}`}
-                          className="profile-view-place-button"
-                        >
-                          View Destination
-                        </Link>
+                    <div className="pf-card-body">
+                      <h3>{place.name || "Untitled place"}</h3>
+                      {place.destination?.name && (
+                        <p className="pf-muted">📍 {place.destination.name}</p>
                       )}
-
-                      <button
-                        type="button"
-                        className="profile-remove-place-button"
-                        onClick={() => handleRemoveSavedPlace(place._id)}
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {activeSection === "reviews" && (
-        <div className="profile-reviews-section">
-          <div className="profile-section-heading">
-            <div>
-              <h3>My Reviews</h3>
-              <p>Places you have rated and reviewed</p>
-            </div>
-          </div>
-
-          {reviews.length === 0 ? (
-            <div className="profile-empty-state">
-              <span>⭐</span>
-              <h4>No reviews yet</h4>
-              <p>Your reviews will appear here after you rate a place.</p>
-              <Link to="/explore-countries" className="profile-plan-button">
-                Explore Places
-              </Link>
-            </div>
-          ) : (
-            <div className="profile-reviews-list">
-              {reviews.map((review) => (
-                <article className="profile-review-card" key={review._id}>
-                  <div className="profile-review-info">
-                    {review.place && (
-                      <>
-                        {review.place.image && (
-                          <img
-                            src={review.place.image}
-                            alt={review.place.name || "Place"}
-                            className="profile-review-image"
-                          />
+                      <div className="pf-card-actions">
+                        {place.destination?._id && (
+                          <Link to={`/destinations/${place.destination._id}`}>View</Link>
                         )}
+                        <button type="button" onClick={() => handleRemoveSavedPlace(place._id)}>
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
 
-                        <h4>{review.place.name || "Place"}</h4>
-                      </>
-                    )}
+        {activeTab === "reviews" && (
+          <section>
+            {reviews.length === 0 ? (
+              <div className="pf-empty">
+                <span aria-hidden="true">★</span>
+                <h2>No reviews yet</h2>
+                <p>Your reviews will appear here after you rate a place.</p>
+                <Link to="/explore-countries" className="pf-primary">
+                  Explore places
+                </Link>
+              </div>
+            ) : (
+              <div className="pf-reviews">
+                {reviews.map((review) => (
+                  <article className="pf-review" key={review._id}>
+                    <header>
+                      {review.place?.image && <img src={review.place.image} alt="" />}
+                      <div>
+                        <h3>{review.place?.name || "Place"}</h3>
+                        <small className="pf-muted">{formatDate(review.createdAt)}</small>
+                      </div>
+                    </header>
 
-                    <p className="profile-review-date">
-                      {formatDate(review.createdAt)}
-                    </p>
-                  </div>
-
-                  {editingReviewId === review._id ? (
-                    <form
-                      className="profile-review-edit-form"
-                      onSubmit={(e) =>
-                        handleUpdateReview(e, review._id)
-                      }
-                    >
-                      <div className="mb-3">
-                        <label className="form-label">Rating</label>
+                    {editingReviewId === review._id ? (
+                      <form onSubmit={(event) => handleUpdateReview(event, review._id)}>
+                        <label htmlFor={`rating-${review._id}`}>Rating</label>
                         <select
+                          id={`rating-${review._id}`}
                           name="rating"
-                          className="form-select"
                           value={editingReview.rating}
                           onChange={handleEditingReviewChange}
-                          required
                         >
                           {[5, 4, 3, 2, 1].map((rating) => (
                             <option key={rating} value={rating}>
@@ -1157,77 +736,288 @@ const Profile = () => {
                             </option>
                           ))}
                         </select>
-                      </div>
-
-                      <div className="mb-3">
-                        <label className="form-label">Comment</label>
+                        <label htmlFor={`comment-${review._id}`}>Comment</label>
                         <textarea
+                          id={`comment-${review._id}`}
                           name="comment"
-                          className="form-control"
                           rows="3"
                           maxLength="1000"
                           value={editingReview.comment}
                           onChange={handleEditingReviewChange}
                           required
                         />
-                      </div>
+                        <div className="pf-card-actions">
+                          <button type="submit" disabled={saving}>
+                            {saving ? "Saving..." : "Save"}
+                          </button>
+                          <button type="button" onClick={() => setEditingReviewId(null)}>
+                            Cancel
+                          </button>
+                        </div>
+                      </form>
+                    ) : (
+                      <>
+                        <p className="pf-stars" aria-label={`${review.rating} out of 5`}>
+                          {"★".repeat(review.rating)}
+                          {"☆".repeat(5 - review.rating)}
+                        </p>
+                        <p>{review.comment}</p>
+                        <div className="pf-card-actions">
+                          <button type="button" onClick={() => startEditingReview(review)}>
+                            Edit
+                          </button>
+                          <button type="button" onClick={() => handleDeleteReview(review._id)}>
+                            Delete
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+      </div>
 
-                      <div className="profile-review-actions">
-                        <button
-                          type="submit"
-                          className="profile-save-button"
-                          disabled={saving}
-                        >
-                          {saving ? "Saving..." : "Save"}
-                        </button>
-
-                        <button
-                          type="button"
-                          className="profile-cancel-button"
-                          onClick={() => setEditingReviewId(null)}
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    </form>
-                  ) : (
-                    <>
-                      <div className="profile-review-rating">
-                        {"★".repeat(review.rating)}
-                        {"☆".repeat(5 - review.rating)}
-                        <span>{review.rating}/5</span>
-                      </div>
-
-                      <p className="profile-review-comment">
-                        {review.comment}
-                      </p>
-
-                      <div className="profile-review-actions">
-                        <button
-                          type="button"
-                          className="profile-photo-edit-button"
-                          onClick={() => startEditingReview(review)}
-                        >
-                          Edit
-                        </button>
-
-                        <button
-                          type="button"
-                          className="profile-photo-delete-button"
-                          onClick={() => handleDeleteReview(review._id)}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </article>
-              ))}
+      {uploadOpen && (
+        <div className="pf-modal" onClick={() => !uploading && setUploadOpen(false)}>
+          <form
+            className="pf-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="upload-title"
+            onClick={(event) => event.stopPropagation()}
+            onSubmit={handleUploadSubmit}
+          >
+            <div className="pf-sheet-head">
+              <h2 id="upload-title">New memory</h2>
+              <button
+                type="button"
+                className="pf-icon-button"
+                onClick={() => setUploadOpen(false)}
+                disabled={uploading}
+                aria-label="Close"
+              >
+                ×
+              </button>
             </div>
-          )}
+
+            <label htmlFor="upload-files">Photos</label>
+            <input
+              ref={photoInputRef}
+              id="upload-files"
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={(event) =>
+                setUpload((prev) => ({ ...prev, files: Array.from(event.target.files || []) }))
+              }
+            />
+            <small className="pf-muted">
+              {upload.files.length > 0
+                ? `${upload.files.length} selected`
+                : "Up to 5MB each. You can choose several."}
+            </small>
+
+            <label htmlFor="upload-trip">Trip</label>
+            <select id="upload-trip" value={upload.trip} onChange={handleUploadTripChange}>
+              <option value="">No trip</option>
+              {trips.map((trip) => (
+                <option key={trip._id} value={trip._id}>
+                  {trip.title}
+                </option>
+              ))}
+            </select>
+
+            <label htmlFor="upload-caption">Caption</label>
+            <input
+              id="upload-caption"
+              name="title"
+              maxLength="100"
+              value={upload.title}
+              onChange={handleUploadChange}
+              placeholder="Sunset at the old city"
+            />
+
+            <div className="pf-two">
+              <div>
+                <label htmlFor="upload-country">Country</label>
+                <input
+                  id="upload-country"
+                  name="country"
+                  value={upload.country}
+                  onChange={handleUploadChange}
+                />
+              </div>
+              <div>
+                <label htmlFor="upload-city">City</label>
+                <input
+                  id="upload-city"
+                  name="city"
+                  value={upload.city}
+                  onChange={handleUploadChange}
+                />
+              </div>
+            </div>
+
+            <label htmlFor="upload-description">Story</label>
+            <textarea
+              id="upload-description"
+              name="description"
+              rows="3"
+              maxLength="500"
+              value={upload.description}
+              onChange={handleUploadChange}
+              placeholder="What made this moment special?"
+            />
+
+            <button type="submit" className="pf-primary" disabled={uploading}>
+              {uploading ? uploadProgress || "Uploading..." : "Share memory"}
+            </button>
+          </form>
         </div>
       )}
-    </section>
+
+      {viewerPhoto && (
+        <div className="pf-modal" onClick={() => { setEditingPhoto(null); setViewerIndex(null); }}>
+          <div
+            className="pf-viewer"
+            role="dialog"
+            aria-modal="true"
+            aria-label={viewerPhoto.title}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="pf-viewer-image">
+              <img src={viewerPhoto.image} alt={viewerPhoto.title} />
+              {viewerIndex > 0 && !editingPhoto && (
+                <button
+                  type="button"
+                  className="pf-nav prev"
+                  onClick={() => setViewerIndex(viewerIndex - 1)}
+                  aria-label="Previous photo"
+                >
+                  ‹
+                </button>
+              )}
+              {viewerIndex < visiblePhotos.length - 1 && !editingPhoto && (
+                <button
+                  type="button"
+                  className="pf-nav next"
+                  onClick={() => setViewerIndex(viewerIndex + 1)}
+                  aria-label="Next photo"
+                >
+                  ›
+                </button>
+              )}
+            </div>
+
+            <div className="pf-viewer-side">
+              <button
+                type="button"
+                className="pf-icon-button pf-viewer-close"
+                onClick={() => { setEditingPhoto(null); setViewerIndex(null); }}
+                aria-label="Close"
+              >
+                ×
+              </button>
+
+              {editingPhoto && editingPhoto.id === viewerPhoto._id ? (
+                <form onSubmit={handleUpdatePhoto}>
+                  <label htmlFor="edit-title">Caption</label>
+                  <input
+                    id="edit-title"
+                    name="title"
+                    value={editingPhoto.title}
+                    onChange={handleEditingPhotoChange}
+                    maxLength="100"
+                    required
+                  />
+                  <label htmlFor="edit-trip">Trip</label>
+                  <select
+                    id="edit-trip"
+                    name="trip"
+                    value={editingPhoto.trip}
+                    onChange={handleEditingPhotoChange}
+                  >
+                    <option value="">No trip</option>
+                    {trips.map((trip) => (
+                      <option key={trip._id} value={trip._id}>
+                        {trip.title}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="pf-two">
+                    <div>
+                      <label htmlFor="edit-country">Country</label>
+                      <input
+                        id="edit-country"
+                        name="country"
+                        value={editingPhoto.country}
+                        onChange={handleEditingPhotoChange}
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="edit-city">City</label>
+                      <input
+                        id="edit-city"
+                        name="city"
+                        value={editingPhoto.city}
+                        onChange={handleEditingPhotoChange}
+                      />
+                    </div>
+                  </div>
+                  <label htmlFor="edit-description">Story</label>
+                  <textarea
+                    id="edit-description"
+                    name="description"
+                    rows="3"
+                    maxLength="500"
+                    value={editingPhoto.description}
+                    onChange={handleEditingPhotoChange}
+                  />
+                  <div className="pf-card-actions">
+                    <button type="submit" disabled={saving}>
+                      {saving ? "Saving..." : "Save"}
+                    </button>
+                    <button type="button" onClick={() => setEditingPhoto(null)}>
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <>
+                  <h2>{viewerPhoto.title}</h2>
+                  {(viewerPhoto.city || viewerPhoto.country) && (
+                    <p className="pf-muted">
+                      📍 {[viewerPhoto.city, viewerPhoto.country].filter(Boolean).join(", ")}
+                    </p>
+                  )}
+                  {photoTrip(viewerPhoto) && (
+                    <Link className="pf-trip-chip" to={`/trips/${viewerPhoto.trip}`}>
+                      ✈ {photoTrip(viewerPhoto).title}
+                    </Link>
+                  )}
+                  {viewerPhoto.description && (
+                    <p className="pf-story">{viewerPhoto.description}</p>
+                  )}
+                  <small className="pf-muted">{formatDate(viewerPhoto.createdAt)}</small>
+                  <div className="pf-card-actions">
+                    <button type="button" onClick={() => startEditingPhoto(viewerPhoto)}>
+                      Edit
+                    </button>
+                    <button type="button" onClick={() => handleDeletePhoto(viewerPhoto._id)}>
+                      Delete
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </main>
   );
 };
 

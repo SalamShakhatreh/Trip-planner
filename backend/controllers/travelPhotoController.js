@@ -1,18 +1,42 @@
 
 const mongoose = require("mongoose");
 const TravelPhoto = require("../models/TravelPhoto");
+const Trip = require("../models/Trip");
 const cloudinary = require("../config/cloudinary");
 
 const uploadTravelPhoto = async (req, res) => {
     let uploadedPublicId = null;
 
     try {
-        const { title, description, country, city } = req.body;
+        const { title, description, country, city, trip } = req.body;
 
         if (!req.user?.id) {
             return res.status(401).json({
                 message: "Authentication required"
             });
+        }
+
+        let tripId = null;
+
+        if (trip) {
+            if (!mongoose.Types.ObjectId.isValid(trip)) {
+                return res.status(400).json({
+                    message: "Invalid trip ID"
+                });
+            }
+
+            const ownTrip = await Trip.exists({
+                _id: trip,
+                user: req.user.id
+            });
+
+            if (!ownTrip) {
+                return res.status(404).json({
+                    message: "Trip not found"
+                });
+            }
+
+            tripId = trip;
         }
 
         if (!req.file) {
@@ -78,6 +102,7 @@ const uploadTravelPhoto = async (req, res) => {
 
         const travelPhoto = await TravelPhoto.create({
             user: req.user.id,
+            trip: tripId,
             image: result.secure_url,
             public_id: result.public_id,
             title: title.trim(),
@@ -135,7 +160,7 @@ const getMyTravelPhotos = async (req, res) => {
 
 const updateTravelPhoto = async (req, res) => {
     try {
-        const { title, description, country, city } = req.body;
+        const { title, description, country, city, trip } = req.body;
         const updates = {};
 
         if (!req.user?.id) {
@@ -202,6 +227,31 @@ const updateTravelPhoto = async (req, res) => {
             }
 
             updates.city = city.trim();
+        }
+
+        if (trip !== undefined) {
+            if (!trip) {
+                updates.trip = null;
+            } else {
+                if (!mongoose.Types.ObjectId.isValid(trip)) {
+                    return res.status(400).json({
+                        message: "Invalid trip ID"
+                    });
+                }
+
+                const ownTrip = await Trip.exists({
+                    _id: trip,
+                    user: req.user.id
+                });
+
+                if (!ownTrip) {
+                    return res.status(404).json({
+                        message: "Trip not found"
+                    });
+                }
+
+                updates.trip = trip;
+            }
         }
 
         if (Object.keys(updates).length === 0) {

@@ -2,6 +2,7 @@
 const Trip = require("../models/Trip");
 const Destination = require("../models/Destination");
 const Country = require("../models/Country");
+const TravelPhoto = require("../models/TravelPhoto");
 const mongoose = require("mongoose");
 const crypto = require("crypto");
 
@@ -154,7 +155,7 @@ const getMyTrips = async (req, res) => {
         const skip = (currentPage - 1) * pageLimit;
 
         const trips = await Trip.find(filter)
-            .populate("destination")
+            .populate({ path: "destination", populate: { path: "country" } })
             .populate("country")
             .skip(skip)
             .limit(pageLimit);
@@ -346,6 +347,8 @@ const deleteTrip = async (req, res) => {
                 message: "Trip not found"
             });
         }
+
+        await TravelPhoto.updateMany({ trip: trip._id }, { $set: { trip: null } });
 
         res.status(200).json({
             message: "Trip deleted successfully"
