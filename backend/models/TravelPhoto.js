@@ -8,6 +8,11 @@ const travelPhotoSchema = new mongoose.Schema(
             ref: "User",
             required: true
         },
+        trip: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Trip",
+            default: null
+        },
         image: {
             type: String,
             required: true
