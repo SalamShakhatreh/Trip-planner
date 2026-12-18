@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -19,7 +19,7 @@ const MyTrips = () => {
         setLoading(true);
         setError("");
 
-        const response = await fetch(`${API_URL}/api/trips`, {
+        const response = await fetch(`${API_URL}/api/trips?limit=100`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -156,6 +156,15 @@ const MyTrips = () => {
           text-transform: capitalize;
         }
 
+        .my-trip-open {
+          float: right;
+          margin-top: 7px;
+          color: #6258a8;
+          font-weight: 700;
+          font-size: 14px;
+          text-decoration: none;
+        }
+
         .my-trips-empty {
           text-align: center;
           background: white;
@@ -275,6 +284,9 @@ const MyTrips = () => {
                 <span className="my-trip-status">
                   {trip.status}
                 </span>
+                <Link className="my-trip-open" to={`/trips/${trip._id}`}>
+                  Open trip →
+                </Link>
               </article>
             ))}
           </div>

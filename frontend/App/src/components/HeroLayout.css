@@ -10,3 +10,25 @@
     width: 100%;
   }
 }
+
+@media (max-width: 600px) {
+  .hero-section .hero-featured-places {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 6px;
+  }
+
+  .hero-section .hero-featured-places::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hero-section .hero-featured-places .hero-place-card {
+    flex: 0 0 72%;
+    height: 150px;
+    scroll-snap-align: start;
+  }
+}

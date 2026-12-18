@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -31,6 +31,7 @@ const Chatbot = () => {
   const [budget] = useState(tripData.budget || 1000);
   const [travelers] = useState(tripData.travelers || 1);
   const [budgetType] = useState(tripData.budgetType || "person");
+  const [currency, setCurrency] = useState(tripData.currency || "JOD");
 
   const [interests, setInterests] = useState([]);
   const [itinerary, setItinerary] = useState(null);
@@ -85,7 +86,7 @@ const Chatbot = () => {
             duration,
             budget,
             interests,
-            currency: "USD",
+            currency,
             travelers,
             budgetType,
           }),
@@ -144,8 +145,21 @@ const Chatbot = () => {
           item.name.trim().toLowerCase() === destination.trim().toLowerCase(),
       );
 
+      let matchedDestination = null;
+
       if (!matchedCountry) {
-        throw new Error("This country was not found in our database.");
+        const destinationResponse = await fetch(
+          `${API_URL}/api/destinations?limit=100`,
+        );
+        const destinationData = await destinationResponse.json();
+        matchedDestination = destinationData.destinations?.find(
+          (item) =>
+            item.name.trim().toLowerCase() === destination.trim().toLowerCase(),
+        );
+      }
+
+      if (!matchedCountry && !matchedDestination) {
+        throw new Error("This place was not found in our database.");
       }
 
       const response = await fetch(`${API_URL}/api/trips`, {
@@ -155,12 +169,14 @@ const Chatbot = () => {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          country: matchedCountry._id,
+          ...(matchedCountry
+            ? { country: matchedCountry._id }
+            : { destination: matchedDestination._id }),
           title: itinerary.title || `${destination} Trip`,
           startDate,
           duration,
           budget,
-          currency: "USD",
+          currency,
           budgetType: budgetType === "person" ? "perPerson" : "group",
           numberOfPeople: travelers,
           itinerary,
@@ -193,7 +209,7 @@ const Chatbot = () => {
 
         {period.estimatedCost !== undefined && (
           <span className="chatbot-cost">
-            Estimated cost: ${period.estimatedCost}
+            Estimated cost: {period.estimatedCost} {itinerary?.currency || currency}
           </span>
         )}
       </div>
@@ -526,10 +542,29 @@ const Chatbot = () => {
             <div className="chatbot-info-item">
               <span>BUDGET</span>
               <strong>
-                ${budget.toLocaleString()} /{" "}
+                {budget.toLocaleString()} {currency} /{" "}
                 {budgetType === "person" ? "person" : "group"}
               </strong>
             </div>
+          </div>
+
+          <div style={{ marginTop: 24 }}>
+            <label htmlFor="chatbot-currency">
+              <strong>Currency</strong>
+            </label>
+
+            <select
+              id="chatbot-currency"
+              className="chatbot-input"
+              style={{ marginTop: 10 }}
+              value={currency}
+              disabled={loading || Boolean(itinerary)}
+              onChange={(e) => setCurrency(e.target.value)}
+            >
+              <option value="JOD">JOD</option>
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+            </select>
           </div>
 
           <div style={{ marginTop: 24 }}>
@@ -611,7 +646,7 @@ const Chatbot = () => {
 
                   {day.dailyCost !== undefined && (
                     <div className="chatbot-cost">
-                      Daily estimated cost: ${day.dailyCost}
+                      Daily estimated cost: {day.dailyCost} {itinerary.currency || currency}
                     </div>
                   )}
                 </article>
@@ -621,7 +656,7 @@ const Chatbot = () => {
               <div className="chatbot-total">
                 <span>Total estimated trip cost</span>
                 <strong>
-                  {itinerary.currency || "USD"} {itinerary.totalEstimatedCost}
+                  {itinerary.currency || currency} {itinerary.totalEstimatedCost}
                 </strong>
               </div>
             )}
@@ -656,7 +691,10 @@ const Chatbot = () => {
             </button>
 
             {saveMessage && (
-              <p style={{ color: "#39804b", marginTop: 15 }}>{saveMessage}</p>
+              <p style={{ color: "#39804b", marginTop: 15 }}>
+                {saveMessage}{" "}
+                <Link to="/my-trips">Open My Trips →</Link>
+              </p>
             )}
           </section>
         )}
