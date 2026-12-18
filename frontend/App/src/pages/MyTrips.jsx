@@ -93,7 +93,6 @@ const MyTrips = () => {
             aria-label="Back to home"
           >
             <span aria-hidden="true">←</span>
-            <span className="mt-back-text">Home</span>
           </button>
 
           <button
