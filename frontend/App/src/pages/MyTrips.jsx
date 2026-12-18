@@ -1,294 +1,205 @@
-
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import "./MyTrips.css";
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL =
+  import.meta.env.VITE_API_URL || "https://trip-planner-vyu6.onrender.com";
+
+const filters = [
+  ["all", "All"],
+  ["planned", "Planned"],
+  ["ongoing", "Ongoing"],
+  ["completed", "Completed"],
+];
+
+const formatDate = (date) => {
+  if (!date) return "Not specified";
+
+  return new Date(date).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+};
 
 const MyTrips = () => {
   const navigate = useNavigate();
   const { token } = useAuth();
 
   const [trips, setTrips] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(token));
   const [error, setError] = useState("");
+  const [filter, setFilter] = useState("all");
 
   useEffect(() => {
-    const fetchTrips = async () => {
-      try {
-        setLoading(true);
-        setError("");
+    if (!token) return;
 
-        const response = await fetch(`${API_URL}/api/trips?limit=100`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
+    let cancelled = false;
 
+    fetch(`${API_URL}/api/trips?limit=100`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(async (response) => {
         const data = await response.json();
-
         if (!response.ok) {
           throw new Error(data.message || "Failed to load your trips.");
         }
+        if (!cancelled) setTrips(data.trips || []);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message || "Something went wrong.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
 
-        setTrips(data.trips || []);
-      } catch (err) {
-        setError(err.message || "Something went wrong.");
-      } finally {
-        setLoading(false);
-      }
+    return () => {
+      cancelled = true;
     };
-
-    if (token) {
-      fetchTrips();
-    } else {
-      setLoading(false);
-      setError("Please log in to view your trips.");
-    }
   }, [token]);
 
-  const formatDate = (date) => {
-    if (!date) return "Not specified";
-
-    return new Date(date).toLocaleDateString("en-GB", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
+  const counts = useMemo(() => {
+    const result = { all: trips.length };
+    trips.forEach((trip) => {
+      result[trip.status] = (result[trip.status] || 0) + 1;
     });
-  };
+    return result;
+  }, [trips]);
 
-  const getDestinationName = (trip) => {
-    return (
-      trip.country?.name ||
-      trip.destination?.name ||
-      "Unknown destination"
-    );
-  };
+  const visibleTrips = useMemo(
+    () =>
+      trips
+        .filter((trip) => filter === "all" || trip.status === filter)
+        .sort((a, b) => new Date(b.startDate) - new Date(a.startDate)),
+    [trips, filter],
+  );
+
+  const getDestinationName = (trip) =>
+    trip.destination?.name || trip.country?.name || "Unknown destination";
+
+  const getImage = (trip) => trip.destination?.image || trip.country?.image || "";
+
+  const errorMessage = !token ? "Please log in to view your trips." : error;
 
   return (
-    <main className="my-trips-page">
-      <style>{`
-        .my-trips-page {
-          min-height: 100vh;
-          padding: 55px 7%;
-          background: #f7f6fb;
-          color: #29263d;
-        }
+    <main className="mt-page">
+      <div className="mt-container">
+        <nav className="mt-topbar">
+          <button
+            type="button"
+            className="mt-back"
+            onClick={() => navigate("/")}
+            aria-label="Back to home"
+          >
+            <span aria-hidden="true">←</span>
+            <span className="mt-back-text">Home</span>
+          </button>
 
-        .my-trips-container {
-          max-width: 1100px;
-          margin: 0 auto;
-        }
+          <button
+            type="button"
+            className="mt-new"
+            onClick={() => navigate("/plan-trip")}
+          >
+            + New trip
+          </button>
+        </nav>
 
-        .my-trips-heading {
-          text-align: center;
-          margin-bottom: 40px;
-        }
-
-        .my-trips-heading span {
-          color: #8176c8;
-          font-size: 12px;
-          font-weight: 700;
-          letter-spacing: 2px;
-        }
-
-        .my-trips-heading h1 {
-          font-size: clamp(30px, 5vw, 42px);
-          margin: 12px 0;
-        }
-
-        .my-trips-heading p {
-          color: #858195;
-          line-height: 1.7;
-        }
-
-        .my-trips-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-          gap: 22px;
-        }
-
-        .my-trip-card {
-          background: white;
-          border-radius: 16px;
-          padding: 25px;
-          box-shadow: 0 8px 30px rgba(40, 35, 75, 0.05);
-          border: 1px solid #eeeaf4;
-        }
-
-        .my-trip-card h2 {
-          font-size: 21px;
-          margin: 0 0 8px;
-        }
-
-        .my-trip-destination {
-          color: #8176c8;
-          font-weight: 600;
-          margin-bottom: 20px;
-        }
-
-        .my-trip-details {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 16px;
-          margin-bottom: 20px;
-        }
-
-        .my-trip-detail span {
-          display: block;
-          color: #858195;
-          font-size: 12px;
-          margin-bottom: 6px;
-        }
-
-        .my-trip-detail strong {
-          font-size: 14px;
-        }
-
-        .my-trip-status {
-          display: inline-block;
-          padding: 7px 13px;
-          border-radius: 20px;
-          background: #eeeafd;
-          color: #6258a8;
-          font-size: 12px;
-          font-weight: 600;
-          text-transform: capitalize;
-        }
-
-        .my-trip-open {
-          float: right;
-          margin-top: 7px;
-          color: #6258a8;
-          font-weight: 700;
-          font-size: 14px;
-          text-decoration: none;
-        }
-
-        .my-trips-empty {
-          text-align: center;
-          background: white;
-          padding: 55px 25px;
-          border-radius: 16px;
-        }
-
-        .my-trips-empty h2 {
-          margin-bottom: 10px;
-        }
-
-        .my-trips-empty p {
-          color: #858195;
-          margin-bottom: 22px;
-        }
-
-        .my-trips-button {
-          border: none;
-          border-radius: 10px;
-          padding: 13px 22px;
-          background: #7166b5;
-          color: white;
-          font-size: 14px;
-          font-weight: 600;
-          cursor: pointer;
-        }
-
-        .my-trips-button:hover {
-          background: #5e53a1;
-        }
-
-        .my-trips-message {
-          text-align: center;
-          padding: 35px;
-          color: #77748a;
-        }
-
-        .my-trips-error {
-          background: #fff0f0;
-          color: #b33d3d;
-          padding: 15px;
-          border-radius: 10px;
-          text-align: center;
-        }
-      `}</style>
-
-      <div className="my-trips-container">
-        <header className="my-trips-heading">
+        <header className="mt-heading">
           <span>YOUR TRAVEL COLLECTION</span>
           <h1>My Trips</h1>
-          <p>
-            All your saved adventures in one place. Your next journey starts
-            here!
-          </p>
+          <p>All your saved adventures in one place.</p>
         </header>
 
-        {loading && (
-          <div className="my-trips-message">
-            Loading your trips...
+        {!loading && !errorMessage && trips.length > 0 && (
+          <div className="mt-filters" role="tablist" aria-label="Filter trips">
+            {filters.map(([key, label]) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={filter === key}
+                key={key}
+                className={filter === key ? "active" : ""}
+                onClick={() => setFilter(key)}
+              >
+                {label}
+                <small>{counts[key] || 0}</small>
+              </button>
+            ))}
           </div>
         )}
 
-        {!loading && error && (
-          <div className="my-trips-error">{error}</div>
+        {loading && <div className="mt-message">Loading your trips...</div>}
+
+        {!loading && errorMessage && (
+          <div className="mt-error">{errorMessage}</div>
         )}
 
-        {!loading && !error && trips.length === 0 && (
-          <div className="my-trips-empty">
-            <h2>No trips yet!</h2>
-            <p>
-              You haven't saved any trips. Start planning your next adventure.
-            </p>
-
-            <button
-              className="my-trips-button"
-              onClick={() => navigate("/plan-trip")}
-            >
-              Plan a Trip
+        {!loading && !errorMessage && trips.length === 0 && (
+          <div className="mt-empty">
+            <div className="mt-empty-icon" aria-hidden="true">✈</div>
+            <h2>No trips yet</h2>
+            <p>You haven't saved any trips. Start planning your next adventure.</p>
+            <button type="button" className="mt-new" onClick={() => navigate("/plan-trip")}>
+              Plan a trip
             </button>
           </div>
         )}
 
-        {!loading && !error && trips.length > 0 && (
-          <div className="my-trips-grid">
-            {trips.map((trip) => (
-              <article className="my-trip-card" key={trip._id}>
-                <h2>{trip.title}</h2>
+        {!loading && !errorMessage && trips.length > 0 && visibleTrips.length === 0 && (
+          <div className="mt-message">No {filter} trips.</div>
+        )}
 
-                <p className="my-trip-destination">
-                  {getDestinationName(trip)}
-                </p>
+        {!loading && !errorMessage && visibleTrips.length > 0 && (
+          <div className="mt-grid">
+            {visibleTrips.map((trip) => {
+              const image = getImage(trip);
 
-                <div className="my-trip-details">
-                  <div className="my-trip-detail">
-                    <span>START DATE</span>
-                    <strong>{formatDate(trip.startDate)}</strong>
+              return (
+                <article className="mt-card" key={trip._id}>
+                  <Link
+                    to={`/trips/${trip._id}`}
+                    className="mt-card-media"
+                    aria-label={`Open ${trip.title}`}
+                  >
+                    {image && <img src={image} alt="" loading="lazy" />}
+                    <span className={`mt-status ${trip.status}`}>{trip.status}</span>
+                  </Link>
+
+                  <div className="mt-card-body">
+                    <h2>{trip.title}</h2>
+                    <p className="mt-place">
+                      <span aria-hidden="true">⌖</span> {getDestinationName(trip)}
+                    </p>
+
+                    <dl className="mt-facts">
+                      <div>
+                        <dt>Start</dt>
+                        <dd>{formatDate(trip.startDate)}</dd>
+                      </div>
+                      <div>
+                        <dt>Duration</dt>
+                        <dd>{trip.duration} days</dd>
+                      </div>
+                      <div>
+                        <dt>Travelers</dt>
+                        <dd>{trip.numberOfPeople}</dd>
+                      </div>
+                      <div>
+                        <dt>Budget</dt>
+                        <dd>
+                          {trip.budget.toLocaleString()} {trip.currency}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    <Link className="mt-open" to={`/trips/${trip._id}`}>
+                      Open trip <span aria-hidden="true">→</span>
+                    </Link>
                   </div>
-
-                  <div className="my-trip-detail">
-                    <span>DURATION</span>
-                    <strong>{trip.duration} days</strong>
-                  </div>
-
-                  <div className="my-trip-detail">
-                    <span>BUDGET</span>
-                    <strong>
-                      {trip.budget} {trip.currency}
-                    </strong>
-                  </div>
-
-                  <div className="my-trip-detail">
-                    <span>TRAVELERS</span>
-                    <strong>{trip.numberOfPeople}</strong>
-                  </div>
-                </div>
-
-                <span className="my-trip-status">
-                  {trip.status}
-                </span>
-                <Link className="my-trip-open" to={`/trips/${trip._id}`}>
-                  Open trip →
-                </Link>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         )}
       </div>
