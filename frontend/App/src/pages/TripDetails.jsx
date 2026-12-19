@@ -82,7 +82,24 @@ const TripDetails = () => {
     trip?.itinerary?.destination;
   const placeName =
     trip?.destination?.name || trip?.country?.name || trip?.itinerary?.destination;
-  const info = findCountryInfo(countryName);
+  const info = useMemo(() => {
+    const countryDoc = [trip?.country, trip?.destination?.country].find(
+      (item) => item && typeof item === "object" && item.info?.currency,
+    );
+
+    if (!countryDoc) return findCountryInfo(countryName);
+
+    return {
+      name: countryDoc.name,
+      currency: countryDoc.info.currency,
+      language: countryDoc.info.language,
+      bestTime: countryDoc.info.bestTime,
+      emergency: (countryDoc.info.emergency || []).map((item) => [
+        item.label,
+        item.number,
+      ]),
+    };
+  }, [trip, countryName]);
   const place = usePlaceLocation(placeName);
 
   useEffect(() => {
@@ -588,14 +605,16 @@ const TripDetails = () => {
                     <dt>Currency</dt>
                     <dd>{info.currency}</dd>
                   </div>
-                  <div>
-                    <dt>Emergency numbers</dt>
-                    {info.emergency.map(([label, number]) => (
-                      <dd key={label}>
-                        {label}: <strong>{number}</strong>
-                      </dd>
-                    ))}
-                  </div>
+                  {info.emergency.length > 0 && (
+                    <div>
+                      <dt>Emergency numbers</dt>
+                      {info.emergency.map(([label, number]) => (
+                        <dd key={label}>
+                          {label}: <strong>{number}</strong>
+                        </dd>
+                      ))}
+                    </div>
+                  )}
                 </dl>
               ) : (
                 <p className="trip-muted">No country information available yet.</p>

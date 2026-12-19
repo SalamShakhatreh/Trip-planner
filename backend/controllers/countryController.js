@@ -2,7 +2,19 @@ const Country = require("../models/Country");
 
 const getCountries = async (req, res) => {
     try {
-        const countries = await Country.find();
+        const countries = await Country.aggregate([
+            {
+                $lookup: {
+                    from: "destinations",
+                    localField: "_id",
+                    foreignField: "country",
+                    as: "destinations"
+                }
+            },
+            { $addFields: { destinationCount: { $size: "$destinations" } } },
+            { $project: { destinations: 0 } },
+            { $sort: { name: 1 } }
+        ]);
 
         return res.status(200).json({
             countries
@@ -18,7 +30,7 @@ const getCountries = async (req, res) => {
 
 const createCountry = async (req, res) => {
     try {
-        const { name, description, image } = req.body;
+        const { name, description, image, code, region } = req.body;
 
         if (
             typeof name !== "string" ||
@@ -36,7 +48,9 @@ const createCountry = async (req, res) => {
         const newCountry = new Country({
             name: name.trim(),
             description: description.trim(),
-            image: image.trim()
+            image: image.trim(),
+            ...(typeof code === "string" && code.trim() ? { code: code.trim() } : {}),
+            ...(typeof region === "string" && region.trim() ? { region: region.trim() } : {})
         });
 
         await newCountry.save();

@@ -3,6 +3,7 @@ require("dotenv").config();
 const mongoose = require("mongoose");
 const Country = require("./models/Country");
 const Destination = require("./models/Destination");
+const world = require("./data/world");
 
 const countries = [
   {
@@ -65,7 +66,10 @@ const seedCountries = async () => {
 
     await mongoose.connect(process.env.MONGO_URL);
 
-    const allowedCountryNames = countries.map(country => country.name);
+    const allowedCountryNames = [
+      ...countries.map(country => country.name),
+      ...world.added.map(country => country.name)
+    ];
 
     // Find countries that are not in the approved list.
     const excludedCountries = await Country.find({
