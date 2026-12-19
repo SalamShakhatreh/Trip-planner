@@ -9,6 +9,8 @@ const PLACEHOLDER = "/photos/placeholder.svg";
 const USER_AGENT = "WanderlyTrips/1.0 (student travel project)";
 const BAD_FILE = /\.svg|map|flag|locator|coat_of|seal|logo|location/i;
 
+const FORCE = process.argv.includes("--force");
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const fetchImage = async (titles) => {
@@ -32,7 +34,13 @@ const fetchImage = async (titles) => {
 
       if (BAD_FILE.test(file)) continue;
 
-      return source.replace(/\/\d+px-/, "/1280px-");
+      const width = data.originalimage?.width || 0;
+      const steps = [1280, 960, 500, 330, 250];
+      const size = steps.find((step) => width >= step) || 0;
+
+      if (!size) return data.originalimage?.source || source;
+
+      return source.replace(/\/\d+px-/, `/${size}px-`);
     } catch (error) {
       console.warn(`  image lookup failed for ${title}: ${error.message}`);
     }
@@ -80,7 +88,7 @@ const seedWorld = async () => {
     for (const entry of added) {
       let country = await Country.findOne({ name: entry.name });
 
-      const needsImage = !country || country.image === PLACEHOLDER;
+      const needsImage = FORCE || !country || country.image === PLACEHOLDER;
       let image = country?.image;
 
       if (needsImage) {
@@ -109,7 +117,7 @@ const seedWorld = async () => {
       for (const city of entry.cities) {
         let destination = await Destination.findOne({ name: city.name, country: country._id });
 
-        if (destination && destination.image !== PLACEHOLDER) continue;
+        if (destination && !FORCE && destination.image !== PLACEHOLDER) continue;
 
         const cityImage =
           (await fetchImage([].concat(city.wiki || [], `${city.name}, ${entry.name}`, city.name))) ||
