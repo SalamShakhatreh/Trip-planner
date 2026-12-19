@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { faceUrl, largeUrl, prepareImage, thumbUrl } from "../utils/images";
 import "./Profile.css";
 
 const API_URL =
@@ -38,7 +39,7 @@ const formatDate = (date) => {
 };
 
 const Profile = () => {
-  const { token } = useAuth();
+  const { token, updateUser } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const avatarInputRef = useRef(null);
   const photoInputRef = useRef(null);
@@ -100,6 +101,7 @@ const Profile = () => {
           location: user.location || "",
           profileImage: user.profileImage || "",
         });
+        updateUser({ name: user.name, profileImage: user.profileImage || "" });
         setTrips(tripsRes.data.trips || []);
         setPhotos(photosRes.data.travelPhotos || []);
         setSavedPlaces(savedRes.data.savedPlaces || []);
@@ -112,7 +114,7 @@ const Profile = () => {
     };
 
     load();
-  }, [token, headers]);
+  }, [token, headers, updateUser]);
 
   const tripIds = useMemo(() => new Set(trips.map((trip) => trip._id)), [trips]);
 
@@ -188,16 +190,18 @@ const Profile = () => {
 
     setUploading(true);
     try {
+      const prepared = await prepareImage(file);
       const formData = new FormData();
-      formData.append("profileImage", file);
+      formData.append("profileImage", prepared);
       const response = await axios.post(`${PROFILE_API}/me/image`, formData, { headers });
       setProfile((prev) => ({
         ...prev,
         profileImage: response.data.user.profileImage || "",
       }));
+      updateUser({ profileImage: response.data.user.profileImage || "" });
       notify("Profile photo updated");
     } catch (err) {
-      notify(err.response?.data?.message || "Failed to upload image", true);
+      notify(err.response?.data?.message || err.message || "Failed to upload image", true);
     } finally {
       setUploading(false);
       if (avatarInputRef.current) avatarInputRef.current.value = "";
@@ -214,6 +218,7 @@ const Profile = () => {
         { headers },
       );
       setProfile((prev) => ({ ...prev, ...response.data.user }));
+      updateUser({ name: response.data.user.name });
       setEditing(false);
       notify("Profile updated");
     } catch (err) {
@@ -273,8 +278,9 @@ const Profile = () => {
     try {
       for (let index = 0; index < upload.files.length; index += 1) {
         setUploadProgress(`Uploading ${index + 1} of ${upload.files.length}`);
+        const prepared = await prepareImage(upload.files[index]);
         const formData = new FormData();
-        formData.append("image", upload.files[index]);
+        formData.append("image", prepared);
         formData.append("title", title);
         formData.append("description", upload.description);
         formData.append("country", upload.country);
@@ -292,7 +298,7 @@ const Profile = () => {
       notify(`${added.length} ${added.length === 1 ? "memory" : "memories"} added`);
     } catch (err) {
       notify(
-        `${err.response?.data?.message || "Upload failed"}${
+        `${err.response?.data?.message || err.message || "Upload failed"}${
           added.length ? ` (${added.length} uploaded before the error)` : ""
         }`,
         true,
@@ -438,11 +444,17 @@ const Profile = () => {
         <header className="pf-header">
           <div className="pf-avatar-wrap">
             <div className="pf-avatar-ring">
-              <img
-                className="pf-avatar"
-                src={profile.profileImage || "https://placehold.co/200x200?text=Profile"}
-                alt={profile.name || "Profile"}
-              />
+              {profile.profileImage ? (
+                <img
+                  className="pf-avatar"
+                  src={faceUrl(profile.profileImage, 300)}
+                  alt={profile.name || "Profile"}
+                />
+              ) : (
+                <div className="pf-avatar pf-avatar-initial" aria-hidden="true">
+                  {(profile.name || "U").charAt(0).toUpperCase()}
+                </div>
+              )}
             </div>
             <button
               type="button"
@@ -559,7 +571,7 @@ const Profile = () => {
               aria-pressed={album === item.id}
             >
               <span className={`pf-album-circle ${item.cover ? "" : "empty"}`}>
-                {item.cover ? <img src={item.cover} alt="" /> : "◎"}
+                {item.cover ? <img src={thumbUrl(item.cover, 160)} alt="" /> : "◎"}
               </span>
               <small>{item.title}</small>
             </button>
@@ -577,7 +589,7 @@ const Profile = () => {
             >
               <span className="pf-album-circle">
                 <img
-                  src={photos.find((p) => !p.trip || !tripIds.has(p.trip))?.image}
+                  src={thumbUrl(photos.find((p) => !p.trip || !tripIds.has(p.trip))?.image, 160)}
                   alt=""
                 />
               </span>
@@ -645,7 +657,7 @@ const Profile = () => {
                     onClick={() => setViewerIndex(index)}
                     aria-label={`Open ${photo.title}`}
                   >
-                    <img src={photo.image} alt={photo.title} loading="lazy" />
+                    <img src={thumbUrl(photo.image, 400)} alt={photo.title} loading="lazy" />
                     <span className="pf-tile-hover">
                       <strong>{photo.title}</strong>
                       <small>{[photo.city, photo.country].filter(Boolean).join(", ")}</small>
@@ -889,7 +901,7 @@ const Profile = () => {
             onClick={(event) => event.stopPropagation()}
           >
             <div className="pf-viewer-image">
-              <img src={viewerPhoto.image} alt={viewerPhoto.title} />
+              <img src={largeUrl(viewerPhoto.image)} alt={viewerPhoto.title} />
               {viewerIndex > 0 && !editingPhoto && (
                 <button
                   type="button"

@@ -142,6 +142,16 @@
   background: #f0eefa;
 }
 
+.pf-avatar-initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eadcf7;
+  color: #7022ae;
+  font-size: 56px;
+  font-weight: 700;
+}
+
 .pf-avatar-edit {
   position: absolute;
   right: 6px;
@@ -762,6 +772,10 @@
 
   .pf-avatar-ring {
     padding: 3px;
+  }
+
+  .pf-avatar-initial {
+    font-size: 30px;
   }
 
   .pf-avatar-edit {
