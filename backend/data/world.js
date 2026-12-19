@@ -63,7 +63,7 @@ const added = [
     ],
   },
   {
-    name: "South Africa", code: "ZA", region: "Africa", wiki: "Table Mountain",
+    name: "South Africa", code: "ZA", region: "Africa", wiki: ["Table Mountain", "Cape Town", "South Africa"],
     description: "Combine coastal drives, wine valleys, and big-game safaris.",
     info: { currency: "ZAR", language: "Zulu, Afrikaans, English and more", bestTime: "May to September for safaris, November to March for Cape Town", emergency: [["Police", "10111"], ["Ambulance", "10177"]] },
     cities: [
@@ -73,7 +73,7 @@ const added = [
     ],
   },
   {
-    name: "Tanzania", code: "TZ", region: "Africa", wiki: "Mount Kilimanjaro",
+    name: "Tanzania", code: "TZ", region: "Africa", wiki: ["Mount Kilimanjaro", "Serengeti National Park", "Tanzania"],
     description: "Climb Kilimanjaro, see the Serengeti, and relax on Zanzibar.",
     info: { currency: "TZS", language: "Swahili, English", bestTime: "June to October", emergency: [["Emergency", "112"]] },
     cities: [
@@ -143,7 +143,7 @@ const added = [
     ],
   },
   {
-    name: "Croatia", code: "HR", region: "Europe", wiki: "Dubrovnik",
+    name: "Croatia", code: "HR", region: "Europe", wiki: ["Dubrovnik", "Plitvice Lakes National Park", "Croatia"],
     description: "Clear Adriatic water, island hopping, and walled old towns.",
     info: { currency: "EUR", language: "Croatian", bestTime: "May to June, September", emergency: [["Emergency", "112"]] },
     cities: [
@@ -193,7 +193,7 @@ const added = [
     ],
   },
   {
-    name: "Malaysia", code: "MY", region: "Asia", wiki: "Petronas Towers",
+    name: "Malaysia", code: "MY", region: "Asia", wiki: ["Petronas Towers", "Kuala Lumpur", "Malaysia"],
     description: "Skyscrapers, rainforests, and a rich mix of cultures.",
     info: { currency: "MYR", language: "Malay, English widely spoken", bestTime: "December to March on the west coast", emergency: [["Emergency", "999"]] },
     cities: [
@@ -213,7 +213,7 @@ const added = [
     ],
   },
   {
-    name: "Maldives", code: "MV", region: "Asia", wiki: "Overwater bungalow",
+    name: "Maldives", code: "MV", region: "Asia", wiki: ["Malé", "Maldives", "Overwater bungalow"],
     description: "Turquoise lagoons, coral reefs, and overwater resorts.",
     info: { currency: "MVR", language: "Dhivehi, English", bestTime: "November to April", emergency: [["Police", "119"], ["Ambulance", "102"]] },
     cities: [
@@ -243,7 +243,7 @@ const added = [
     ],
   },
   {
-    name: "Vietnam", code: "VN", region: "Asia", wiki: "Hạ Long Bay",
+    name: "Vietnam", code: "VN", region: "Asia", wiki: ["Hạ Long Bay", "Hoi An", "Vietnam"],
     description: "Limestone bays, lantern-lit towns, and flavorful cuisine.",
     info: { currency: "VND", language: "Vietnamese", bestTime: "February to April, September to November", emergency: [["Police", "113"], ["Ambulance", "115"], ["Fire", "114"]] },
     cities: [
@@ -263,7 +263,7 @@ const added = [
     ],
   },
   {
-    name: "Canada", code: "CA", region: "Americas", wiki: "Moraine Lake",
+    name: "Canada", code: "CA", region: "Americas", wiki: ["Moraine Lake", "Banff National Park", "Canada"],
     description: "Rocky Mountain lakes, big cities, and vast wilderness.",
     info: { currency: "CAD", language: "English, French", bestTime: "June to September, December to March for skiing", emergency: [["Emergency", "911"]] },
     cities: [
