@@ -120,16 +120,18 @@ const Profile = () => {
 
   const albums = useMemo(
     () =>
-      trips.map((trip) => {
-        const own = photos.filter((photo) => photo.trip === trip._id);
-        return {
-          id: trip._id,
-          trip,
-          title: trip.title,
-          count: own.length,
-          cover: own[0]?.image || "",
-        };
-      }),
+      trips
+        .map((trip) => {
+          const own = photos.filter((photo) => photo.trip === trip._id);
+          return {
+            id: trip._id,
+            trip,
+            title: trip.title,
+            count: own.length,
+            cover: own[0]?.image || "",
+          };
+        })
+        .filter((item) => item.count > 0),
     [trips, photos],
   );
 
@@ -433,9 +435,6 @@ const Profile = () => {
           <Link to="/" className="pf-icon-button" aria-label="Back to home">
             ←
           </Link>
-          <button type="button" className="pf-primary" onClick={() => openUpload(album && album !== "none" ? album : "")}>
-            + Add memory
-          </button>
         </nav>
 
         {message && <div className="pf-alert success" role="status">{message}</div>}
