@@ -7,7 +7,7 @@ const { existing, added } = require("./data/world");
 
 const PLACEHOLDER = "/photos/placeholder.svg";
 const USER_AGENT = "WanderlyTrips/1.0 (student travel project)";
-const BAD_FILE = /\.svg|map|flag|locator|coat_of|seal|logo|location/i;
+const BAD_FILE = /\.svg|coat_of|(^|[_\-\s])(map|flag|locator|seal|logo|location)([_\-\s.]|$)/i;
 
 const FORCE = process.argv.includes("--force");
 

@@ -160,15 +160,10 @@
 
 .ex-chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   min-width: 0;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: none;
-}
-
-.ex-chips::-webkit-scrollbar {
-  display: none;
+  flex: 1 1 auto;
 }
 
 .ex-chips button {
