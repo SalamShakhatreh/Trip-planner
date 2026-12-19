@@ -1,5 +1,6 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { faceUrl } from "../utils/images";
 
 const Nav = () => {
   const { user, logout } = useAuth();
@@ -28,15 +29,19 @@ const Nav = () => {
         <div className="nav-actions">
           {user ? (
             <>
-              <Link to="/profile" className="nav-profile-link">
+              <Link
+                to="/profile"
+                className="nav-profile-link"
+                aria-label="My profile"
+                title="My profile"
+              >
                 <span className="nav-avatar">
                   {user.profileImage || user.avatar ? (
-                    <img src={user.profileImage || user.avatar} alt="" />
+                    <img src={faceUrl(user.profileImage || user.avatar, 80)} alt="" />
                   ) : (
                     (user.name || "U").charAt(0).toUpperCase()
                   )}
                 </span>
-                <span>My Profile</span>
               </Link>
               <button type="button" className="nav-logout" onClick={handleLogout}>
                 Log Out <span>↪</span>

@@ -1,5 +1,5 @@
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useState } from "react";
 
 const AuthContext = createContext();
 
@@ -21,6 +21,15 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem("token", userToken);
   };
 
+  const updateUser = useCallback((changes) => {
+    setUser((previous) => {
+      if (!previous) return previous;
+      const next = { ...previous, ...changes };
+      localStorage.setItem("user", JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
   const logout = () => {
     setUser(null);
     setToken(null);
@@ -30,7 +39,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout }}>
+    <AuthContext.Provider value={{ user, token, login, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );
