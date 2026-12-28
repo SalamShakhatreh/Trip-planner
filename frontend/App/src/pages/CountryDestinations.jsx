@@ -14,6 +14,8 @@ const CountryDestinations = () => {
 
   const [destinations, setDestinations] = useState([]);
   const [country, setCountry] = useState(null);
+  const [activityCount, setActivityCount] = useState(0);
+  const [related, setRelated] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -45,6 +47,30 @@ const CountryDestinations = () => {
         );
 
         setCountry(selectedCountry || null);
+
+        const all = countriesResponse.data.countries || [];
+        setRelated(
+          selectedCountry?.region
+            ? all
+                .filter(
+                  (item) =>
+                    item.region === selectedCountry.region &&
+                    item._id !== selectedCountry._id
+                )
+                .slice(0, 4)
+            : []
+        );
+
+        try {
+          const activitiesResponse = await axios.get(
+            `${API_URL}/api/activities?country=${encodeURIComponent(
+              countryName
+            )}`
+          );
+          setActivityCount(activitiesResponse.data.count || 0);
+        } catch {
+          setActivityCount(0);
+        }
       } catch (error) {
         setError(
           error.response?.data?.message ||
@@ -121,16 +147,61 @@ const CountryDestinations = () => {
               Discover Cities <span>↓</span>
             </a>
 
-            <Link
-              to={`/countries/${encodeURIComponent(
-                countryName
-              )}/activities`}
-              className="country-hero-button"
-            >
-              Explore Activities <span>→</span>
+            {activityCount > 0 && (
+              <Link
+                to={`/countries/${encodeURIComponent(
+                  countryName
+                )}/activities`}
+                className="country-hero-button"
+              >
+                Explore Activities <span>→</span>
+              </Link>
+            )}
+
+            <Link to="/plan-trip" className="country-hero-button">
+              Plan a trip <span>✈</span>
             </Link>
           </div>
         </section>
+
+        {country?.info && (
+          <section className="country-facts" aria-label="Quick facts">
+            {country.region && (
+              <div>
+                <small>Region</small>
+                <strong>{country.region}</strong>
+              </div>
+            )}
+            {country.info.currency && (
+              <div>
+                <small>Currency</small>
+                <strong>{country.info.currency}</strong>
+              </div>
+            )}
+            {country.info.language && (
+              <div>
+                <small>Language</small>
+                <strong>{country.info.language}</strong>
+              </div>
+            )}
+            {country.info.bestTime && (
+              <div>
+                <small>Best time</small>
+                <strong>{country.info.bestTime}</strong>
+              </div>
+            )}
+            {country.info.emergency?.length > 0 && (
+              <div>
+                <small>Emergency</small>
+                <strong>
+                  {country.info.emergency
+                    .map((item) => `${item.label} ${item.number}`)
+                    .join(" · ")}
+                </strong>
+              </div>
+            )}
+          </section>
+        )}
 
         <section
           className="country-cities-section"
@@ -211,6 +282,24 @@ const CountryDestinations = () => {
             </div>
           )}
         </section>
+
+        {related.length > 0 && (
+          <section className="country-related">
+            <h2>More in {country.region}</h2>
+            <div className="country-related-grid">
+              {related.map((item) => (
+                <Link
+                  key={item._id}
+                  to={`/countries/${encodeURIComponent(item.name)}`}
+                  className="country-related-card"
+                >
+                  <img src={item.image} alt="" loading="lazy" />
+                  <span>{item.name}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="country-bottom-note">
           <span>THE WORLD IS WAITING</span>
