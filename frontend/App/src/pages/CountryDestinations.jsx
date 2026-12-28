@@ -195,7 +195,7 @@ const CountryDestinations = () => {
                 <small>Emergency</small>
                 <strong>
                   {country.info.emergency
-                    .map((item) => `${item.label} ${item.number}`)
+                    .map((item) => `${item.label.replace(/^Emergency\s*/i, "") || item.label} ${item.number}`)
                     .join(" · ")}
                 </strong>
               </div>
