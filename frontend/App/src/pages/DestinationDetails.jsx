@@ -173,6 +173,10 @@ const DestinationDetails = () => {
             src={destination.image}
             alt={destination.name}
             className="destination-hero-image"
+            onError={(event) => {
+              event.currentTarget.onerror = null;
+              event.currentTarget.src = "/photos/placeholder.svg";
+            }}
           />
 
           <div className="destination-hero-overlay"></div>
@@ -292,6 +296,10 @@ const DestinationDetails = () => {
                       src={place.image}
                       alt={place.name}
                       className="destination-place-image"
+                      onError={(event) => {
+              event.currentTarget.onerror = null;
+              event.currentTarget.src = "/photos/placeholder.svg";
+            }}
                       loading={index > 2 ? "lazy" : "eager"}
                     />
 
