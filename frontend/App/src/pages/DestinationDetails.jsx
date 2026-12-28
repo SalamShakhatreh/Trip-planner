@@ -2,6 +2,13 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import usePlaceLocation from "../hooks/usePlaceLocation";
+import {
+  CityWeather,
+  CityMap,
+  NearbyAttractions,
+  OtherCities,
+} from "../components/CityExtras";
 import "./DestinationDetails.css";
 
 const API_URL =
@@ -16,6 +23,7 @@ const DestinationDetails = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [placesError, setPlacesError] = useState("");
+  const location = usePlaceLocation(destination?.name, destination?.country?.name);
 
   useEffect(() => {
     const fetchDestinationDetails = async () => {
@@ -189,6 +197,10 @@ const DestinationDetails = () => {
             >
               Discover More <span>↓</span>
             </a>
+
+            <Link to="/plan-trip" className="destination-hero-button">
+              Plan a trip <span>✈</span>
+            </Link>
           </div>
 
           <div className="destination-hero-count">
@@ -220,6 +232,13 @@ const DestinationDetails = () => {
             </p>
           </div>
         </section>
+
+        {location && (
+          <div className="cx-split">
+            <CityWeather location={location} />
+            <CityMap location={location} name={destination.name} />
+          </div>
+        )}
 
         <section className="destination-places-section">
           <div className="destination-places-heading">
@@ -309,6 +328,15 @@ const DestinationDetails = () => {
             </div>
           )}
         </section>
+
+        {places.length === 0 && (
+          <NearbyAttractions location={location} cityName={destination.name} />
+        )}
+
+        <OtherCities
+          countryName={destination.country?.name}
+          currentId={destination._id}
+        />
 
         <section className="destination-bottom-note">
           <span>YOUR JOURNEY, YOUR STORY</span>

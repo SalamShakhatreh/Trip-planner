@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export const usePlaceLocation = (name) => {
+export const usePlaceLocation = (name, country) => {
   const [place, setPlace] = useState(null);
 
   useEffect(() => {
@@ -8,12 +8,18 @@ export const usePlaceLocation = (name) => {
     let cancelled = false;
 
     fetch(
-      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1&language=en`,
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=5&language=en`,
     )
       .then((response) => response.json())
       .then((data) => {
         if (!cancelled && data.results?.length) {
-          const { latitude, longitude } = data.results[0];
+          const match =
+            data.results.find(
+              (item) =>
+                country &&
+                item.country?.toLowerCase() === country.toLowerCase(),
+            ) || data.results[0];
+          const { latitude, longitude } = match;
           setPlace({ latitude, longitude });
         }
       })
@@ -22,7 +28,7 @@ export const usePlaceLocation = (name) => {
     return () => {
       cancelled = true;
     };
-  }, [name]);
+  }, [name, country]);
 
   return place;
 };
