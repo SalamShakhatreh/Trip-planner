@@ -1,12 +1,16 @@
 
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import "./PlanTrip.css";
 
 const PlanTrip = () => {
   const navigate = useNavigate();
 
-  const [destination, setDestination] = useState("");
+  const [searchParams] = useSearchParams();
+
+  const [destination, setDestination] = useState(
+    () => searchParams.get("destination") || "",
+  );
   const [explore, setExplore] = useState(false);
   const [startDate, setStartDate] = useState("");
   const [duration, setDuration] = useState(5);
