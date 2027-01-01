@@ -11,14 +11,17 @@
 }
 
 .pd-back {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
   margin-bottom: 20px;
-  padding: 9px 18px;
   border: 1px solid #e7e5dc;
-  border-radius: 999px;
+  border-radius: 50%;
   background: #fff;
   color: #263b35;
-  font-weight: 600;
+  font-size: 22px;
   text-decoration: none;
 }
 

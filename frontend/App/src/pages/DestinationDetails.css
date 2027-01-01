@@ -15,15 +15,16 @@
 .destination-back-button {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
   margin-bottom: 20px;
-  padding: 10px 17px;
+  padding: 0;
   border: 1px solid #e5e7eb;
-  border-radius: 30px;
+  border-radius: 50%;
   background: #fff;
   color: #475569;
-  font-size: 0.88rem;
-  font-weight: 650;
+  font-size: 22px;
   cursor: pointer;
   transition: all 0.25s ease;
 }
@@ -33,10 +34,6 @@
   border-color: #243047;
   color: #fff;
   transform: translateX(-3px);
-}
-
-.destination-back-button span:first-child {
-  font-size: 1.1rem;
 }
 
 .destination-hero {

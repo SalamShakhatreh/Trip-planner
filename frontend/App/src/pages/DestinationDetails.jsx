@@ -164,8 +164,7 @@ const DestinationDetails = () => {
           onClick={() => navigate(-1)}
           aria-label="Go back"
         >
-          <span>←</span>
-          <span>Back</span>
+          ←
         </button>
 
         <section className="destination-hero">

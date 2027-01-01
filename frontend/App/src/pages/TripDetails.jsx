@@ -244,7 +244,7 @@ const TripDetails = () => {
         <style>{tripStyles}</style>
         <div className="trip-wrap">
           <div className="trip-top">
-            <Link to="/my-trips">← My Trips</Link>
+            <Link to="/my-trips" aria-label="Back to My Trips">←</Link>
           </div>
           {error ? (
             <div className="trip-error">{error}</div>
@@ -301,7 +301,7 @@ const TripDetails = () => {
 
       <div className="trip-wrap">
         <div className="trip-top">
-          <Link to="/my-trips">← My Trips</Link>
+          <Link to="/my-trips" aria-label="Back to My Trips">←</Link>
           <div className="trip-actions">
             <button type="button" className="trip-btn" onClick={() => window.print()}>
               Save as PDF

@@ -251,8 +251,9 @@ const PlaceView = ({ id }) => {
         <Link
           to={destinationId ? `/destinations/${destinationId}` : "/explore-countries"}
           className="pd-back"
+          aria-label="Go back"
         >
-          ← {cityName || "Back"}
+          ←
         </Link>
 
         <section className="pd-hero">
